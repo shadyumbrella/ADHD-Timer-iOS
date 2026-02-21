@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ADHD Timer - App Preview</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #111;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 40px 20px;
+    color: white;
+  }
+
+  .phone-frame {
+    width: 390px;
+    height: 844px;
+    background: var(--bg);
+    border-radius: 50px;
+    border: 4px solid #333;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  /* Theme variables - Ocean (default) */
+  :root {
+    --bg: #0d1226;
+    --bg2: #141a33;
+    --card: #1a2140;
+    --text1: #ffffff;
+    --text2: #999;
+    --accent: #408cff;
+    --ring1: #3380ff;
+    --ring2: #66b3ff;
+    --ring3: #33cce6;
+    --break1: #33cc99;
+    --break2: #4de6b3;
+  }
+
+  .phone-frame[data-theme="sunset"] {
+    --bg: #1f0f14;
+    --bg2: #291419;
+    --card: #331a1f;
+    --accent: #ff7359;
+    --ring1: #ff5940;
+    --ring2: #ff994d;
+    --ring3: #ffcc33;
+    --break1: #e680b3;
+    --break2: #ffb380;
+  }
+
+  .phone-frame[data-theme="forest"] {
+    --bg: #0a1a0f;
+    --bg2: #0f2414;
+    --card: #142e1a;
+    --accent: #4dcc80;
+    --ring1: #33b366;
+    --ring2: #66e680;
+    --ring3: #99ff4d;
+    --break1: #4d99cc;
+    --break2: #66ccb3;
+  }
+
+  .phone-frame[data-theme="midnight"] {
+    --bg: #0f0a1f;
+    --bg2: #170f29;
+    --card: #1f1438;
+    --accent: #9966ff;
+    --ring1: #8040ff;
+    --ring2: #b366ff;
+    --ring3: #e680ff;
+    --break1: #6699ff;
+    --break2: #9966e6;
+  }
+
+  .phone-frame[data-theme="minimal"] {
+    --bg: #f7f7f7;
+    --bg2: #ededed;
+    --card: #ffffff;
+    --text1: #1a1a1a;
+    --text2: #808080;
+    --accent: #333333;
+    --ring1: #333333;
+    --ring2: #666666;
+    --ring3: #666666;
+    --break1: #66b380;
+    --break2: #80cc99;
+  }
+
+  .notch {
+    width: 160px;
+    height: 34px;
+    background: #000;
+    border-radius: 0 0 20px 20px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 10;
+  }
+
+  .screen {
+    height: calc(100% - 34px);
+    overflow-y: auto;
+    padding-bottom: 90px;
+    scrollbar-width: none;
+  }
+  .screen::-webkit-scrollbar { display: none; }
+
+  /* Tab content */
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* Custom Tab Bar */
+  .tab-bar {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    right: 20px;
+    background: var(--card);
+    border-radius: 24px;
+    display: flex;
+    padding: 8px 0;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    z-index: 20;
+  }
+
+  .tab-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: var(--text2);
+    font-size: 10px;
+    padding: 4px 0;
+    transition: all 0.2s;
+  }
+
+  .tab-item.active { color: var(--accent); }
+  .tab-item .tab-icon {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 20px;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .tab-item.active .tab-icon {
+    background: color-mix(in srgb, var(--accent) 15%, transparent);
+    transform: scale(1.05);
+  }
+
+  /* ===== TIMER VIEW ===== */
+  .timer-header {
+    text-align: center;
+    padding: 20px 20px 0;
+  }
+  .timer-header h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text1);
+  }
+  .timer-header .session-info {
+    font-size: 14px;
+    color: var(--text2);
+    margin-top: 4px;
+  }
+  .timer-header .linked-task {
+    font-size: 12px;
+    color: var(--accent);
+    margin-top: 6px;
+  }
+
+  /* Timer Ring */
+  .timer-ring-container {
+    display: flex;
+    justify-content: center;
+    padding: 20px 0;
+    position: relative;
+  }
+
+  .timer-ring-wrapper {
+    position: relative;
+    width: 260px;
+    height: 260px;
+  }
+
+  .timer-ring-wrapper svg {
+    width: 260px;
+    height: 260px;
+    transform: rotate(-90deg);
+  }
+
+  .ring-bg {
+    fill: none;
+    stroke: color-mix(in srgb, var(--ring1) 15%, transparent);
+    stroke-width: 14;
+  }
+
+  .ring-progress {
+    fill: none;
+    stroke-width: 14;
+    stroke-linecap: round;
+    stroke: url(#ringGradient);
+    transition: stroke-dashoffset 0.5s ease;
+  }
+
+  .timer-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+
+  .timer-digits {
+    font-size: 64px;
+    font-weight: 200;
+    color: var(--text1);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -2px;
+  }
+
+  .timer-subtitle {
+    font-size: 14px;
+    color: var(--text2);
+  }
+
+  /* Controls */
+  .timer-controls {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    padding: 10px 0 20px;
+    align-items: center;
+  }
+
+  .btn-start {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, var(--ring1), var(--ring3));
+    color: white;
+    border: none;
+    padding: 16px 40px;
+    border-radius: 50px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 8px 25px color-mix(in srgb, var(--accent) 40%, transparent);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-start:hover { transform: scale(1.03); }
+
+  .btn-circle {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .btn-circle:hover { transform: scale(1.08); }
+  .btn-stop { background: rgba(255,60,48,0.8); color: white; }
+  .btn-pause {
+    width: 72px; height: 72px; font-size: 24px;
+    background: linear-gradient(135deg, var(--ring1), var(--ring3));
+    color: white;
+    box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  .btn-skip { background: var(--card); color: white; }
+
+  /* Preset Picker */
+  .section-title {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text1);
+    padding: 0 20px;
+    margin-bottom: 10px;
+  }
+
+  .preset-scroll {
+    display: flex;
+    gap: 12px;
+    padding: 0 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .preset-scroll::-webkit-scrollbar { display: none; }
+
+  .preset-card {
+    min-width: 100px;
+    height: 90px;
+    background: var(--card);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid rgba(255,255,255,0.08);
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    flex-shrink: 0;
+  }
+
+  .preset-card .preset-icon { font-size: 22px; }
+  .preset-card .preset-name { font-size: 11px; font-weight: 500; color: var(--text1); }
+  .preset-card .preset-time { font-size: 10px; color: var(--text2); }
+
+  .preset-card.selected {
+    transform: scale(1.05);
+    border-color: transparent;
+  }
+  .preset-card[data-color="red"].selected { background: #e04030; }
+  .preset-card[data-color="orange"].selected { background: #e08030; }
+  .preset-card[data-color="purple"].selected { background: #8040c0; }
+  .preset-card[data-color="yellow"].selected { background: #c0a020; }
+  .preset-card[data-color="cyan"].selected { background: #20a0b0; }
+  .preset-card.selected .preset-name,
+  .preset-card.selected .preset-time { color: white; }
+
+  /* Task Link */
+  .task-link {
+    margin: 20px;
+    padding: 14px 16px;
+    background: var(--card);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text2);
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .task-link .chevron { margin-left: auto; }
+
+  /* Daily Goal */
+  .daily-goal {
+    padding: 0 20px;
+    margin-top: 10px;
+  }
+  .daily-goal .goal-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .daily-goal .goal-header span:first-child {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text1);
+  }
+  .daily-goal .goal-header span:last-child {
+    font-size: 14px;
+    color: var(--text2);
+  }
+  .goal-bar {
+    height: 8px;
+    background: var(--card);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .goal-fill {
+    height: 100%;
+    border-radius: 8px;
+    background: linear-gradient(90deg, var(--ring1), var(--ring3));
+    transition: width 0.5s ease;
+  }
+
+  /* ===== TASKS VIEW ===== */
+  .tasks-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 20px;
+  }
+  .tasks-header h1 {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--text1);
+  }
+  .tasks-header .subtitle {
+    font-size: 14px;
+    color: var(--text2);
+    margin-top: 2px;
+  }
+  .tasks-header .add-btn {
+    font-size: 28px;
+    color: var(--accent);
+    cursor: pointer;
+    background: none;
+    border: none;
+    margin-top: 8px;
+  }
+
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    padding: 0 20px;
+    margin-bottom: 12px;
+  }
+  .filter-pill {
+    padding: 6px 16px;
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: 500;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--card);
+    color: var(--text2);
+  }
+  .filter-pill.active {
+    background: var(--accent);
+    color: white;
+  }
+
+  .category-scroll {
+    display: flex;
+    gap: 8px;
+    padding: 0 20px;
+    overflow-x: auto;
+    margin-bottom: 16px;
+    scrollbar-width: none;
+  }
+  .category-scroll::-webkit-scrollbar { display: none; }
+  .cat-pill {
+    padding: 6px 10px;
+    border-radius: 50px;
+    font-size: 11px;
+    font-weight: 500;
+    border: none;
+    cursor: pointer;
+    background: var(--card);
+    color: var(--text2);
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.2s;
+  }
+  .cat-pill.active {
+    background: color-mix(in srgb, var(--accent) 30%, transparent);
+    color: var(--accent);
+  }
+
+  /* Task Card */
+  .task-card {
+    background: var(--card);
+    border-radius: 12px;
+    margin: 0 20px 8px;
+    overflow: hidden;
+  }
+  .task-main {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
+  }
+  .task-check {
+    font-size: 22px;
+    margin-top: 2px;
+    cursor: pointer;
+    color: var(--text2);
+    transition: color 0.2s;
+  }
+  .task-check.done { color: #4caf50; }
+  .task-info { flex: 1; }
+  .task-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .priority-icon { font-size: 12px; }
+  .priority-high { color: #ff9800; }
+  .priority-urgent { color: #f44336; }
+  .priority-medium { color: #2196f3; }
+  .priority-low { color: #888; }
+  .task-title {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text1);
+  }
+  .task-title.done {
+    text-decoration: line-through;
+    opacity: 0.5;
+  }
+  .task-meta {
+    display: flex;
+    gap: 12px;
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--text2);
+  }
+  .task-meta span { display: flex; align-items: center; gap: 3px; }
+  .task-right {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* Mini progress ring */
+  .mini-ring {
+    width: 24px;
+    height: 24px;
+  }
+  .mini-ring-bg { fill: none; stroke: var(--text2); stroke-opacity: 0.2; stroke-width: 3; }
+  .mini-ring-progress { fill: none; stroke-width: 3; stroke-linecap: round; }
+
+  /* Subtasks */
+  .subtask-list {
+    border-top: 1px solid rgba(255,255,255,0.06);
+    background: color-mix(in srgb, var(--bg2) 50%, transparent);
+  }
+  .subtask-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px 8px 56px;
+    font-size: 13px;
+    color: var(--text1);
+  }
+  .subtask-check { font-size: 14px; color: var(--text2); cursor: pointer; }
+  .subtask-check.done { color: #4caf50; }
+  .subtask-text.done { text-decoration: line-through; opacity: 0.4; }
+
+  /* ===== STATS VIEW ===== */
+  .stats-header {
+    padding: 20px 20px 0;
+  }
+  .stats-header h1 {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--text1);
+  }
+  .stats-header .subtitle {
+    font-size: 14px;
+    color: var(--text2);
+    margin-top: 2px;
+  }
+
+  .stats-tabs {
+    display: flex;
+    margin: 16px 20px;
+    background: var(--card);
+    border-radius: 12px;
+    padding: 4px;
+  }
+  .stats-tab {
+    flex: 1;
+    text-align: center;
+    padding: 10px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text2);
+    border: none;
+    background: none;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .stats-tab.active {
+    background: var(--accent);
+    color: white;
+  }
+
+  .time-range {
+    display: flex;
+    gap: 8px;
+    padding: 0 20px;
+    margin-bottom: 12px;
+  }
+  .range-pill {
+    padding: 6px 12px;
+    border-radius: 50px;
+    font-size: 12px;
+    font-weight: 500;
+    border: none;
+    cursor: pointer;
+    background: var(--card);
+    color: var(--text2);
+    transition: all 0.2s;
+  }
+  .range-pill.active {
+    background: color-mix(in srgb, var(--accent) 30%, transparent);
+    color: var(--accent);
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 0 20px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 14px;
+  }
+  .stat-card .stat-icon { font-size: 14px; margin-bottom: 8px; }
+  .stat-card .stat-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text1);
+  }
+  .stat-card .stat-label {
+    font-size: 12px;
+    color: var(--text2);
+    margin-top: 2px;
+  }
+
+  /* Weekly Chart */
+  .chart-section {
+    padding: 0 20px;
+    margin-bottom: 24px;
+  }
+  .chart-container {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 16px;
+    margin-top: 10px;
+  }
+  .chart-bars {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    height: 130px;
+    gap: 8px;
+  }
+  .chart-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+  .chart-val { font-size: 9px; color: var(--text2); }
+  .chart-bar {
+    width: 100%;
+    border-radius: 6px;
+    background: linear-gradient(to top, var(--ring1), var(--ring3));
+    min-height: 4px;
+    transition: height 0.6s ease;
+  }
+  .chart-day { font-size: 10px; color: var(--text2); margin-top: 4px; }
+
+  /* Mood */
+  .mood-section {
+    padding: 0 20px;
+    margin-bottom: 24px;
+  }
+  .mood-container {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 16px;
+    margin-top: 10px;
+    display: flex;
+    justify-content: space-around;
+  }
+  .mood-item {
+    text-align: center;
+  }
+  .mood-emoji { font-size: 28px; }
+  .mood-count { font-size: 16px; font-weight: 700; color: var(--text1); margin-top: 4px; }
+  .mood-label { font-size: 10px; color: var(--text2); }
+
+  /* Achievements */
+  .achievement-header {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 20px;
+    margin-bottom: 12px;
+  }
+  .achievement-card {
+    display: flex;
+    gap: 14px;
+    padding: 12px;
+    background: var(--card);
+    border-radius: 12px;
+    margin: 0 20px 8px;
+    align-items: flex-start;
+  }
+  .achievement-card.unlocked { border: 1px solid rgba(255,255,255,0.1); }
+  .ach-icon-wrap {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .ach-info { flex: 1; }
+  .ach-title-row { display: flex; align-items: center; gap: 6px; }
+  .ach-title { font-size: 14px; font-weight: 600; color: var(--text1); }
+  .ach-tier {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 50px;
+  }
+  .tier-bronze { background: rgba(180,120,60,0.2); color: #b4783c; }
+  .tier-silver { background: rgba(160,160,160,0.2); color: #aaa; }
+  .tier-gold { background: rgba(220,190,50,0.2); color: #dcbe32; }
+  .ach-desc { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .ach-progress-bar {
+    height: 4px;
+    background: var(--bg2);
+    border-radius: 4px;
+    margin-top: 6px;
+    overflow: hidden;
+  }
+  .ach-progress-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.6s ease;
+  }
+  .ach-progress-text { font-size: 10px; color: var(--text2); margin-top: 3px; }
+  .locked-label { font-size: 14px; color: var(--text2); padding: 10px 20px 8px; }
+
+  /* ===== SETTINGS VIEW ===== */
+  .settings-section {
+    margin-bottom: 20px;
+  }
+  .settings-section-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text1);
+    padding: 0 20px;
+    margin-bottom: 10px;
+  }
+
+  .theme-scroll {
+    display: flex;
+    gap: 16px;
+    padding: 0 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .theme-scroll::-webkit-scrollbar { display: none; }
+  .theme-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    border: none;
+    background: none;
+  }
+  .theme-circle {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .theme-inner {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+  }
+  .theme-option.active .theme-circle {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .theme-label { font-size: 11px; color: var(--text2); }
+  .theme-option.active .theme-label { color: var(--text1); }
+
+  .settings-card {
+    background: var(--card);
+    border-radius: 14px;
+    margin: 0 20px;
+    padding: 0 16px;
+  }
+  .setting-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .setting-row:last-child { border-bottom: none; }
+  .setting-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    color: var(--text1);
+  }
+  .setting-desc {
+    font-size: 11px;
+    color: var(--text2);
+    margin-top: 2px;
+  }
+  .setting-value { font-size: 14px; color: var(--text2); }
+
+  /* Toggle switch */
+  .toggle {
+    width: 51px;
+    height: 31px;
+    border-radius: 16px;
+    background: #39393d;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .toggle.on { background: var(--accent); }
+  .toggle::after {
+    content: '';
+    width: 27px;
+    height: 27px;
+    border-radius: 50%;
+    background: white;
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    transition: transform 0.2s;
+  }
+  .toggle.on::after { transform: translateX(20px); }
+
+  .about-text {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text2);
+    padding: 16px 20px;
+    font-style: italic;
+  }
+
+  /* Animations */
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+  .pulsing { animation: pulse 0.6s ease-in-out; }
+
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-in { animation: fadeSlideUp 0.4s ease forwards; }
+
+  /* Theme selector area outside phone */
+  .controls-panel {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 100;
+  }
+  .theme-btn {
+    padding: 8px 16px;
+    border: 1px solid #444;
+    border-radius: 8px;
+    background: #222;
+    color: #ccc;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .theme-btn:hover, .theme-btn.active {
+    background: #444;
+    color: white;
+    border-color: #888;
+  }
+  .controls-title {
+    font-size: 11px;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Theme switcher (outside phone) -->
+<div class="controls-panel">
+  <div class="controls-title">Theme</div>
+  <button class="theme-btn active" onclick="setTheme('ocean')">Ocean</button>
+  <button class="theme-btn" onclick="setTheme('sunset')">Sunset</button>
+  <button class="theme-btn" onclick="setTheme('forest')">Forest</button>
+  <button class="theme-btn" onclick="setTheme('midnight')">Midnight</button>
+  <button class="theme-btn" onclick="setTheme('minimal')">Minimal</button>
+</div>
+
+<!-- Phone Frame -->
+<div class="phone-frame" id="phone" data-theme="ocean">
+  <div class="notch"></div>
+
+  <!-- ===== TIMER TAB ===== -->
+  <div class="screen">
+    <div class="tab-content active" id="tab-timer">
+      <div class="timer-header">
+        <h2 id="phase-label">Ready to Focus</h2>
+        <div class="session-info" id="session-info" style="display:none">Session <span id="session-num">1</span> of 4</div>
+      </div>
+
+      <div class="timer-ring-container">
+        <div class="timer-ring-wrapper">
+          <svg viewBox="0 0 260 260">
+            <defs>
+              <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" id="grad-stop1" style="stop-color:#3380ff"/>
+                <stop offset="50%" id="grad-stop2" style="stop-color:#66b3ff"/>
+                <stop offset="100%" id="grad-stop3" style="stop-color:#33cce6"/>
+              </linearGradient>
+            </defs>
+            <circle cx="130" cy="130" r="120" class="ring-bg"/>
+            <circle cx="130" cy="130" r="120" class="ring-progress" id="ring-progress"
+              stroke-dasharray="753.98" stroke-dashoffset="753.98"/>
+          </svg>
+          <div class="timer-center">
+            <div class="timer-digits" id="timer-display">25</div>
+            <div class="timer-subtitle" id="timer-sub">minutes</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="timer-controls" id="controls-idle">
+        <button class="btn-start" onclick="startTimer()">&#9654; Start Focus</button>
+      </div>
+      <div class="timer-controls" id="controls-running" style="display:none">
+        <button class="btn-circle btn-stop" onclick="stopTimer()">&#9632;</button>
+        <button class="btn-circle btn-pause" id="btn-pause" onclick="togglePause()">&#10074;&#10074;</button>
+        <button class="btn-circle btn-skip" onclick="skipPhase()">&#9197;</button>
+      </div>
+
+      <div id="presets-section">
+        <div class="section-title">Timer Mode</div>
+        <div class="preset-scroll">
+          <div class="preset-card selected" data-color="red" data-minutes="25" data-break="5" onclick="selectPreset(this, 25, 5)">
+            <div class="preset-icon" style="color:#f44336">&#127813;</div>
+            <div class="preset-name">Pomodoro</div>
+            <div class="preset-time">25m / 5m</div>
+          </div>
+          <div class="preset-card" data-color="orange" data-minutes="10" data-break="2" onclick="selectPreset(this, 10, 2)">
+            <div class="preset-icon" style="color:#ff9800">&#128007;</div>
+            <div class="preset-name">Short Sprint</div>
+            <div class="preset-time">10m / 2m</div>
+          </div>
+          <div class="preset-card" data-color="purple" data-minutes="45" data-break="10" onclick="selectPreset(this, 45, 10)">
+            <div class="preset-icon" style="color:#9c27b0">&#129504;</div>
+            <div class="preset-name">Deep Focus</div>
+            <div class="preset-time">45m / 10m</div>
+          </div>
+          <div class="preset-card" data-color="yellow" data-minutes="5" data-break="1" onclick="selectPreset(this, 5, 1)">
+            <div class="preset-icon" style="color:#ffc107">&#9889;</div>
+            <div class="preset-name">Quick Task</div>
+            <div class="preset-time">5m / 1m</div>
+          </div>
+          <div class="preset-card" data-color="cyan" data-minutes="60" data-break="15" onclick="selectPreset(this, 60, 15)">
+            <div class="preset-icon" style="color:#00bcd4">&#127754;</div>
+            <div class="preset-name">Flow State</div>
+            <div class="preset-time">60m / 15m</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="link-section">
+        <div class="section-title" style="margin-top:20px">Link to Task</div>
+        <div class="task-link">
+          &#128279; Select a task to focus on...
+          <span class="chevron">&#10095;</span>
+        </div>
+      </div>
+
+      <div class="daily-goal" id="goal-section">
+        <div class="goal-header">
+          <span>Daily Goal</span>
+          <span>2/4 sessions</span>
+        </div>
+        <div class="goal-bar">
+          <div class="goal-fill" style="width: 50%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== TASKS TAB ===== -->
+    <div class="tab-content" id="tab-tasks">
+      <div class="tasks-header">
+        <div>
+          <h1>Tasks</h1>
+          <div class="subtitle">3 active, 2 completed</div>
+        </div>
+        <button class="add-btn">&#10753;</button>
+      </div>
+
+      <div class="filter-bar">
+        <button class="filter-pill active">Active</button>
+        <button class="filter-pill">Completed</button>
+        <button class="filter-pill">All</button>
+      </div>
+
+      <div class="category-scroll">
+        <button class="cat-pill active">All</button>
+        <button class="cat-pill">&#128188; Work</button>
+        <button class="cat-pill">&#128214; Study</button>
+        <button class="cat-pill">&#10084;&#65039; Health</button>
+        <button class="cat-pill">&#127912; Creative</button>
+        <button class="cat-pill">&#127968; Chores</button>
+        <button class="cat-pill">&#10024; Self Care</button>
+      </div>
+
+      <!-- Task 1 - with subtasks -->
+      <div class="task-card">
+        <div class="task-main">
+          <span class="task-check">&#9675;</span>
+          <div class="task-info">
+            <div class="task-title-row">
+              <span class="priority-icon priority-high">&#8593;</span>
+              <span class="task-title">Study for midterms</span>
+            </div>
+            <div class="task-meta">
+              <span style="color:#9c27b0">&#128214; Study</span>
+              <span>2/4</span>
+              <span>&#128339; 1h 30m</span>
+            </div>
+          </div>
+          <div class="task-right">
+            <svg class="mini-ring" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9" class="mini-ring-bg"/>
+              <circle cx="12" cy="12" r="9" class="mini-ring-progress"
+                stroke="#9c27b0" stroke-dasharray="56.55" stroke-dashoffset="28.27"
+                transform="rotate(-90 12 12)"/>
+            </svg>
+            <span style="font-size:12px;color:var(--text2)">&#9660;</span>
+          </div>
+        </div>
+        <div class="subtask-list">
+          <div class="subtask-item">
+            <span class="subtask-check done">&#9745;</span>
+            <span class="subtask-text done">Read chapter 4</span>
+          </div>
+          <div class="subtask-item">
+            <span class="subtask-check done">&#9745;</span>
+            <span class="subtask-text done">Make flashcards</span>
+          </div>
+          <div class="subtask-item">
+            <span class="subtask-check">&#9744;</span>
+            <span class="subtask-text">Review chapter 5</span>
+          </div>
+          <div class="subtask-item">
+            <span class="subtask-check">&#9744;</span>
+            <span class="subtask-text">Practice problems</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Task 2 -->
+      <div class="task-card">
+        <div class="task-main">
+          <span class="task-check">&#9675;</span>
+          <div class="task-info">
+            <div class="task-title-row">
+              <span class="priority-icon priority-urgent">&#8252;</span>
+              <span class="task-title">Fix login page bug</span>
+            </div>
+            <div class="task-meta">
+              <span style="color:#2196f3">&#128188; Work</span>
+              <span>&#128339; 45m</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Task 3 -->
+      <div class="task-card">
+        <div class="task-main">
+          <span class="task-check">&#9675;</span>
+          <div class="task-info">
+            <div class="task-title-row">
+              <span class="priority-icon priority-medium">&#8722;</span>
+              <span class="task-title">Clean the kitchen</span>
+            </div>
+            <div class="task-meta">
+              <span style="color:#ff9800">&#127968; Chores</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== STATS TAB ===== -->
+    <div class="tab-content" id="tab-stats">
+      <div class="stats-header">
+        <h1>Statistics</h1>
+        <div class="subtitle">Track your focus journey</div>
+      </div>
+
+      <div class="stats-tabs">
+        <button class="stats-tab active" onclick="showStatsTab('overview', this)">Overview</button>
+        <button class="stats-tab" onclick="showStatsTab('achievements', this)">Achievements</button>
+      </div>
+
+      <div id="stats-overview">
+        <div class="time-range">
+          <button class="range-pill">Today</button>
+          <button class="range-pill active">Week</button>
+          <button class="range-pill">Month</button>
+          <button class="range-pill">All Time</button>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-icon" style="color:#ff9800">&#128293;</div>
+            <div class="stat-value">47</div>
+            <div class="stat-label">Total Sessions</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="color:var(--accent)">&#128339;</div>
+            <div class="stat-value">18h 35m</div>
+            <div class="stat-label">Focus Time</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="color:#ffc107">&#9889;</div>
+            <div class="stat-value">12 days</div>
+            <div class="stat-label">Current Streak</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="color:#ffcc00">&#127942;</div>
+            <div class="stat-value">15 days</div>
+            <div class="stat-label">Best Streak</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="color:#9c27b0">&#128202;</div>
+            <div class="stat-value">24m</div>
+            <div class="stat-label">Avg Session</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="color:#4caf50">&#128197;</div>
+            <div class="stat-value">8</div>
+            <div class="stat-label">This Week</div>
+          </div>
+        </div>
+
+        <div class="chart-section">
+          <div class="section-title">Last 7 Days</div>
+          <div class="chart-container">
+            <div class="chart-bars">
+              <div class="chart-col"><span class="chart-val">30m</span><div class="chart-bar" style="height:55%"></div><span class="chart-day">Mon</span></div>
+              <div class="chart-col"><span class="chart-val">10m</span><div class="chart-bar" style="height:18%"></div><span class="chart-day">Tue</span></div>
+              <div class="chart-col"><span class="chart-val">45m</span><div class="chart-bar" style="height:82%"></div><span class="chart-day">Wed</span></div>
+              <div class="chart-col"><span class="chart-val">25m</span><div class="chart-bar" style="height:45%"></div><span class="chart-day">Thu</span></div>
+              <div class="chart-col"><span class="chart-val">20m</span><div class="chart-bar" style="height:36%"></div><span class="chart-day">Fri</span></div>
+              <div class="chart-col"><span class="chart-val">0m</span><div class="chart-bar" style="height:3%"></div><span class="chart-day">Sat</span></div>
+              <div class="chart-col"><span class="chart-val">15m</span><div class="chart-bar" style="height:27%"></div><span class="chart-day">Sun</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mood-section">
+          <div class="section-title">Mood Tracking</div>
+          <div class="mood-container">
+            <div class="mood-item"><div class="mood-emoji">&#128293;</div><div class="mood-count">12</div><div class="mood-label">On Fire</div></div>
+            <div class="mood-item"><div class="mood-emoji">&#128522;</div><div class="mood-count">18</div><div class="mood-label">Good</div></div>
+            <div class="mood-item"><div class="mood-emoji">&#128528;</div><div class="mood-count">8</div><div class="mood-label">Okay</div></div>
+            <div class="mood-item"><div class="mood-emoji">&#128548;</div><div class="mood-count">5</div><div class="mood-label">Struggling</div></div>
+            <div class="mood-item"><div class="mood-emoji">&#128565;</div><div class="mood-count">2</div><div class="mood-label">Rough</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="stats-achievements" style="display:none">
+        <div class="achievement-header">
+          <span class="section-title" style="padding:0">Achievements</span>
+          <span style="font-size:14px;color:var(--text2)">5/20</span>
+        </div>
+
+        <div class="achievement-card unlocked">
+          <div class="ach-icon-wrap" style="background:rgba(180,120,60,0.2)">&#11088;</div>
+          <div class="ach-info">
+            <div class="ach-title-row">
+              <span class="ach-title">First Step</span>
+              <span class="ach-tier tier-bronze">Bronze</span>
+            </div>
+            <div class="ach-desc">Complete your first focus session</div>
+          </div>
+        </div>
+
+        <div class="achievement-card unlocked">
+          <div class="ach-icon-wrap" style="background:rgba(180,120,60,0.2)">&#128293;</div>
+          <div class="ach-info">
+            <div class="ach-title-row">
+              <span class="ach-title">Getting Started</span>
+              <span class="ach-tier tier-bronze">Bronze</span>
+            </div>
+            <div class="ach-desc">Complete 10 focus sessions</div>
+          </div>
+        </div>
+
+        <div class="achievement-card unlocked">
+          <div class="ach-icon-wrap" style="background:rgba(160,160,160,0.2)">&#128737;</div>
+          <div class="ach-info">
+            <div class="ach-title-row">
+              <span class="ach-title">Focus Warrior</span>
+              <span class="ach-tier tier-silver">Silver</span>
+            </div>
+            <div class="ach-desc">Complete 50 focus sessions</div>
+          </div>
+        </div>
+
+        <div class="achievement-card unlocked">
+          <div class="ach-icon-wrap" style="background:rgba(180,120,60,0.2)">&#9889;</div>
+          <div class="ach-info">
+            <div class="ach-title-row">
+              <span class="ach-title">On a Roll</span>
+              <span class="ach-tier tier-bronze">Bronze</span>
+            </div>
+            <div class="ach-desc">Maintain a 3-day streak</div>
+          </div>
+        </div>
+
+        <div class="achievement-card unlocked">
+          <div class="ach-icon-wrap" style="background:rgba(160,160,160,0.2)">&#128339;</div>
+          <div class="ach-info">
+            <div class="ach-title-row">
+              <span class="ach-title">Hour of Power</span>
+              <span class="ach-tier tier-silver">Silver</span>
+            </div>
+            <div class="ach-desc">Accumulate 1 hour of focus time</div>
+          </div>
+        </div>
+
+        <div class="locked-label">Locked</div>
+
+        <div class="achievement-card" style="opacity:0.6">
+          <div class="ach-icon-wrap" style="background:var(--bg2)">
+            <span style="opacity:0.3">&#128081;</span>
+          </div>
+          <div class="ach-info">
+            <div class="ach-title-row">
+              <span class="ach-title" style="color:var(--text2)">Centurion</span>
+            </div>
+            <div class="ach-desc">Complete 100 focus sessions</div>
+            <div class="ach-progress-bar"><div class="ach-progress-fill" style="width:47%;background:#dcbe32"></div></div>
+            <div class="ach-progress-text">47/100</div>
+          </div>
+        </div>
+
+        <div class="achievement-card" style="opacity:0.6">
+          <div class="ach-icon-wrap" style="background:var(--bg2)">
+            <span style="opacity:0.3">&#127942;</span>
+          </div>
+          <div class="ach-info">
+            <div class="ach-title-row">
+              <span class="ach-title" style="color:var(--text2)">Focus Legend</span>
+            </div>
+            <div class="ach-desc">Complete 500 focus sessions</div>
+            <div class="ach-progress-bar"><div class="ach-progress-fill" style="width:9.4%;background:#00bcd4"></div></div>
+            <div class="ach-progress-text">47/500</div>
+          </div>
+        </div>
+
+        <div class="achievement-card" style="opacity:0.6">
+          <div class="ach-icon-wrap" style="background:var(--bg2)">
+            <span style="opacity:0.3">&#9889;</span>
+          </div>
+          <div class="ach-info">
+            <div class="ach-title-row">
+              <span class="ach-title" style="color:var(--text2)">Week Warrior</span>
+            </div>
+            <div class="ach-desc">Maintain a 7-day streak</div>
+            <div class="ach-progress-bar"><div class="ach-progress-fill" style="width:57%;background:#aaa"></div></div>
+            <div class="ach-progress-text">4/7</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SETTINGS TAB ===== -->
+    <div class="tab-content" id="tab-settings">
+      <div class="stats-header">
+        <h1>Settings</h1>
+        <div class="subtitle">Customize your experience</div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-section-header">&#127912; Appearance</div>
+        <div class="theme-scroll">
+          <button class="theme-option active" data-tid="ocean" onclick="setTheme('ocean')">
+            <div class="theme-circle" style="background:#0d1226"><div class="theme-inner" style="background:linear-gradient(135deg,#3380ff,#33cce6)"></div></div>
+            <span class="theme-label">Ocean</span>
+          </button>
+          <button class="theme-option" data-tid="sunset" onclick="setTheme('sunset')">
+            <div class="theme-circle" style="background:#1f0f14"><div class="theme-inner" style="background:linear-gradient(135deg,#ff5940,#ffcc33)"></div></div>
+            <span class="theme-label">Sunset</span>
+          </button>
+          <button class="theme-option" data-tid="forest" onclick="setTheme('forest')">
+            <div class="theme-circle" style="background:#0a1a0f"><div class="theme-inner" style="background:linear-gradient(135deg,#33b366,#99ff4d)"></div></div>
+            <span class="theme-label">Forest</span>
+          </button>
+          <button class="theme-option" data-tid="midnight" onclick="setTheme('midnight')">
+            <div class="theme-circle" style="background:#0f0a1f"><div class="theme-inner" style="background:linear-gradient(135deg,#8040ff,#e680ff)"></div></div>
+            <span class="theme-label">Midnight</span>
+          </button>
+          <button class="theme-option" data-tid="minimal" onclick="setTheme('minimal')">
+            <div class="theme-circle" style="background:#f7f7f7"><div class="theme-inner" style="background:linear-gradient(135deg,#333,#666)"></div></div>
+            <span class="theme-label">Minimal</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-section-header">&#9201; Timer</div>
+        <div class="settings-card">
+          <div class="setting-row">
+            <div class="setting-label">&#127919; Daily Goal</div>
+            <div class="setting-value">4 sessions</div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-label">&#9654; Auto-start Breaks</div>
+            <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-label">&#10084;&#65039; Encouraging Messages</div>
+            <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-section-header">&#128276; Notifications</div>
+        <div class="settings-card">
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">&#129504; Hyperfocus Alert</div>
+              <div class="setting-desc">Reminds you to take breaks during long focus sessions</div>
+            </div>
+            <div class="toggle" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">&#9200; Daily Reminder</div>
+              <div class="setting-desc">Gentle nudge to start your focus time</div>
+            </div>
+            <div class="toggle" onclick="this.classList.toggle('on')"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-section-header">&#128400; Feedback</div>
+        <div class="settings-card">
+          <div class="setting-row">
+            <div class="setting-label">&#128266; Sounds</div>
+            <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-label">&#128243; Haptics</div>
+            <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-section-header">&#128190; Data</div>
+        <div class="settings-card">
+          <div class="setting-row" style="cursor:pointer">
+            <div class="setting-label" style="color:#f44336">&#128465; Reset All Data</div>
+            <span style="color:var(--text2)">&#10095;</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="about-text">Designed for minds that work differently.</div>
+    </div>
+  </div>
+
+  <!-- Tab Bar -->
+  <div class="tab-bar">
+    <button class="tab-item active" onclick="switchTab('timer', this)">
+      <div class="tab-icon">&#9201;</div>
+      <span>Focus</span>
+    </button>
+    <button class="tab-item" onclick="switchTab('tasks', this)">
+      <div class="tab-icon">&#9745;</div>
+      <span>Tasks</span>
+    </button>
+    <button class="tab-item" onclick="switchTab('stats', this)">
+      <div class="tab-icon">&#128202;</div>
+      <span>Stats</span>
+    </button>
+    <button class="tab-item" onclick="switchTab('settings', this)">
+      <div class="tab-icon">&#9881;</div>
+      <span>Settings</span>
+    </button>
+  </div>
+</div>
+
+<script>
+  // Tab switching
+  function switchTab(name, btn) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // Theme switching
+  function setTheme(theme) {
+    document.getElementById('phone').dataset.theme = theme;
+    document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.theme-option').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    document.querySelector(`.theme-option[data-tid="${theme}"]`)?.classList.add('active');
+    document.querySelectorAll(`.theme-btn`).forEach(b => {
+      if(b.textContent.toLowerCase() === theme) b.classList.add('active');
+    });
+
+    const gradients = {
+      ocean: ['#3380ff','#66b3ff','#33cce6'],
+      sunset: ['#ff5940','#ff994d','#ffcc33'],
+      forest: ['#33b366','#66e680','#99ff4d'],
+      midnight: ['#8040ff','#b366ff','#e680ff'],
+      minimal: ['#333333','#555555','#666666'],
+    };
+    const g = gradients[theme];
+    document.getElementById('grad-stop1').style.stopColor = g[0];
+    document.getElementById('grad-stop2').style.stopColor = g[1];
+    document.getElementById('grad-stop3').style.stopColor = g[2];
+  }
+
+  // Stats tabs
+  function showStatsTab(tab, btn) {
+    document.querySelectorAll('.stats-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('stats-overview').style.display = tab === 'overview' ? 'block' : 'none';
+    document.getElementById('stats-achievements').style.display = tab === 'achievements' ? 'block' : 'none';
+  }
+
+  // Preset selection
+  function selectPreset(el, minutes) {
+    if (timerRunning) return;
+    document.querySelectorAll('.preset-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    currentMinutes = minutes;
+    document.getElementById('timer-display').textContent = minutes;
+    document.getElementById('timer-sub').textContent = 'minutes';
+    setRingProgress(0);
+  }
+
+  // Timer logic (demo)
+  let timerRunning = false;
+  let timerPaused = false;
+  let timerInterval = null;
+  let timeRemaining = 0;
+  let totalTime = 0;
+  let currentMinutes = 25;
+  const circumference = 2 * Math.PI * 120;
+
+  function setRingProgress(pct) {
+    const offset = circumference * (1 - pct);
+    document.getElementById('ring-progress').style.strokeDashoffset = offset;
+  }
+
+  function formatTime(seconds) {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  }
+
+  function startTimer() {
+    timerRunning = true;
+    timerPaused = false;
+    totalTime = currentMinutes * 60;
+    // Demo: speed up 60x for preview
+    timeRemaining = currentMinutes * 60;
+
+    document.getElementById('controls-idle').style.display = 'none';
+    document.getElementById('controls-running').style.display = 'flex';
+    document.getElementById('presets-section').style.display = 'none';
+    document.getElementById('link-section').style.display = 'none';
+    document.getElementById('goal-section').style.display = 'none';
+    document.getElementById('phase-label').textContent = 'Focus Time';
+    document.getElementById('session-info').style.display = 'block';
+
+    timerInterval = setInterval(() => {
+      if (!timerPaused) {
+        timeRemaining -= 1;
+        if (timeRemaining <= 0) {
+          timeRemaining = 0;
+          clearInterval(timerInterval);
+          stopTimer();
+          return;
+        }
+        document.getElementById('timer-display').textContent = formatTime(timeRemaining);
+        document.getElementById('timer-sub').textContent = '';
+        setRingProgress(1 - timeRemaining / totalTime);
+
+        if (timeRemaining <= 5) {
+          document.querySelector('.timer-digits').classList.add('pulsing');
+          setTimeout(() => document.querySelector('.timer-digits').classList.remove('pulsing'), 600);
+        }
+      }
+    }, 1000);
+  }
+
+  function togglePause() {
+    timerPaused = !timerPaused;
+    document.getElementById('btn-pause').innerHTML = timerPaused ? '&#9654;' : '&#10074;&#10074;';
+  }
+
+  function stopTimer() {
+    timerRunning = false;
+    timerPaused = false;
+    clearInterval(timerInterval);
+
+    document.getElementById('controls-idle').style.display = 'flex';
+    document.getElementById('controls-running').style.display = 'none';
+    document.getElementById('presets-section').style.display = 'block';
+    document.getElementById('link-section').style.display = 'block';
+    document.getElementById('goal-section').style.display = 'block';
+    document.getElementById('phase-label').textContent = 'Ready to Focus';
+    document.getElementById('session-info').style.display = 'none';
+    document.getElementById('timer-display').textContent = currentMinutes;
+    document.getElementById('timer-sub').textContent = 'minutes';
+    setRingProgress(0);
+  }
+
+  function skipPhase() {
+    stopTimer();
+  }
+</script>
+</body>
+</html>
