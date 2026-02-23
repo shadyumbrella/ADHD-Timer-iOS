@@ -3,20 +3,32 @@ import AVFoundation
 final class SoundService {
     static let shared = SoundService()
 
-    private var audioPlayer: AVAudioPlayer?
+    private enum Keys {
+        static let soundsEnabled = "sounds_enabled"
+        static let hapticsEnabled = "haptics_enabled"
+        static let respectSilentMode = "respect_silent_mode"
+    }
 
     var isEnabled: Bool {
-        get { UserDefaults.standard.bool(forKey: "sounds_enabled") }
-        set { UserDefaults.standard.set(newValue, forKey: "sounds_enabled") }
+        get { UserDefaults.standard.bool(forKey: Keys.soundsEnabled) }
+        set { UserDefaults.standard.set(newValue, forKey: Keys.soundsEnabled) }
+    }
+
+    var respectsSilentMode: Bool {
+        get { UserDefaults.standard.object(forKey: Keys.respectSilentMode) as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: Keys.respectSilentMode) }
     }
 
     private init() {
         // Initialize defaults if not set
-        if UserDefaults.standard.object(forKey: "sounds_enabled") == nil {
-            UserDefaults.standard.set(true, forKey: "sounds_enabled")
+        if UserDefaults.standard.object(forKey: Keys.soundsEnabled) == nil {
+            UserDefaults.standard.set(true, forKey: Keys.soundsEnabled)
         }
-        if UserDefaults.standard.object(forKey: "haptics_enabled") == nil {
-            UserDefaults.standard.set(true, forKey: "haptics_enabled")
+        if UserDefaults.standard.object(forKey: Keys.hapticsEnabled) == nil {
+            UserDefaults.standard.set(true, forKey: Keys.hapticsEnabled)
+        }
+        if UserDefaults.standard.object(forKey: Keys.respectSilentMode) == nil {
+            UserDefaults.standard.set(true, forKey: Keys.respectSilentMode)
         }
     }
 
@@ -46,6 +58,9 @@ final class SoundService {
 
     private func playSystemSound(id: SystemSoundID) {
         guard isEnabled else { return }
+        if respectsSilentMode && AVAudioSession.sharedInstance().secondaryAudioShouldBeSilencedHint {
+            return
+        }
         AudioServicesPlaySystemSound(id)
     }
 }

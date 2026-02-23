@@ -19,6 +19,7 @@ final class TimerViewModel: ObservableObject {
     @Published var elapsedInSession: Int = 0
     @Published var dailySessionsCompleted: Int = 0
     @Published var isPulsing: Bool = false
+    @Published private(set) var timerStatus: TimerEngineSnapshot.Status = .idle
 
     // Custom timer
     @Published var customMinutes: Int = 25
@@ -26,9 +27,11 @@ final class TimerViewModel: ObservableObject {
 
     // MARK: - Private
 
-    private var timer: AnyCancellable?
+    private var ticker: AnyCancellable?
     private var currentSession: FocusSession?
-    private var backgroundDate: Date?
+    private var engine = TimerEngine()
+    private var lastPulseSecond: Int?
+
     private let persistence = PersistenceService.shared
     private let notifications = NotificationService.shared
     private let haptics = HapticService.shared
@@ -70,47 +73,87 @@ final class TimerViewModel: ObservableObject {
         phase == .shortBreak || phase == .longBreak
     }
 
+    private var autoStartBreaksEnabled: Bool {
+        UserDefaults.standard.object(forKey: "auto_start_breaks") as? Bool ?? true
+    }
+
+    private var hyperfocusAlertEnabled: Bool {
+        UserDefaults.standard.bool(forKey: "hyperfocus_alert_enabled")
+    }
+
+    private var hyperfocusAlertMinutes: Int {
+        let minutes = UserDefaults.standard.integer(forKey: "hyperfocus_alert_minutes")
+        return minutes > 0 ? minutes : 90
+    }
+
     // MARK: - Init
 
     init() {
         loadDailyProgress()
-        notifications.requestPermission()
+        restoreActiveTimerIfNeeded()
+    }
+
+    deinit {
+        ticker?.cancel()
     }
 
     // MARK: - Timer Controls
 
     func start() {
-        if phase == .idle {
-            startFocusPhase()
+        let now = Date()
+
+        switch engine.status {
+        case .idle, .stopped, .completed:
+            startFocusPhase(now: now)
+            if !isRunning { return }
+            haptics.timerStart()
+            sounds.playTimerStart()
+
+        case .paused:
+            let transition = engine.send(.resume(now: now))
+            guard transition != .unchanged else { return }
+            syncFromEngine()
+            startTicker()
+            scheduleNotificationsForCurrentPhase()
+            persistActiveTimerIfNeeded()
+            haptics.timerStart()
+            sounds.playTimerStart()
+
+        case .running:
+            return
         }
-        resumeTimer()
-        haptics.timerStart()
-        sounds.playTimerStart()
     }
 
     func pause() {
-        isRunning = false
-        timer?.cancel()
-        timer = nil
+        let transition = engine.send(.pause(now: Date()))
+        guard transition != .unchanged else { return }
+
+        stopTicker()
         notifications.cancelTimerNotifications()
+        notifications.cancelHyperfocusAlert()
+        syncFromEngine()
+        persistActiveTimerIfNeeded()
         haptics.timerPause()
     }
 
     func stop() {
-        let wasRunning = phase != .idle
+        let now = Date()
+        let interruptedDuration = elapsedInSession
+        let hadActivePhase = phase != .idle
+        let sessionToInterrupt = currentSession
 
-        timer?.cancel()
-        timer = nil
-        isRunning = false
+        _ = engine.send(.stop(now: now))
+        stopTicker()
         notifications.cancelTimerNotifications()
+        notifications.cancelHyperfocusAlert()
+        syncFromEngine()
 
-        if wasRunning, let session = currentSession {
-            var finishedSession = session
-            finishedSession.actualDuration = elapsedInSession
-            finishedSession.wasInterrupted = true
-            finishedSession.isCompleted = false
-            finishedSession.completedAt = Date()
-            persistence.appendSession(finishedSession)
+        if hadActivePhase, phase == .focus, interruptedDuration > 0, var session = sessionToInterrupt {
+            session.actualDuration = interruptedDuration
+            session.wasInterrupted = true
+            session.isCompleted = false
+            session.completedAt = now
+            persistence.appendSession(session)
         }
 
         resetToIdle()
@@ -118,9 +161,13 @@ final class TimerViewModel: ObservableObject {
     }
 
     func skipPhase() {
-        timer?.cancel()
-        timer = nil
+        let transition = engine.send(.skip(now: Date()))
+        guard transition != .unchanged else { return }
+
+        stopTicker()
         notifications.cancelTimerNotifications()
+        notifications.cancelHyperfocusAlert()
+        syncFromEngine()
         phaseComplete()
     }
 
@@ -141,105 +188,172 @@ final class TimerViewModel: ObservableObject {
     // MARK: - Background Support
 
     func appDidEnterBackground() {
-        backgroundDate = Date()
+        _ = engine.send(.appBackgrounded(now: Date()))
+        persistActiveTimerIfNeeded()
     }
 
     func appWillEnterForeground() {
-        guard let bg = backgroundDate, isRunning else {
-            backgroundDate = nil
-            return
-        }
+        let transition = engine.send(.appForegrounded(now: Date()))
+        syncFromEngine()
 
-        let elapsed = Int(Date().timeIntervalSince(bg))
-        backgroundDate = nil
-
-        if elapsed >= timeRemaining {
-            timeRemaining = 0
-            elapsedInSession += timeRemaining
+        switch transition {
+        case .completed:
+            stopTicker()
+            notifications.cancelTimerNotifications()
+            notifications.cancelHyperfocusAlert()
             phaseComplete()
-        } else {
-            timeRemaining -= elapsed
-            elapsedInSession += elapsed
+        case .updated, .unchanged:
+            if engine.isRunning {
+                startTicker()
+                scheduleNotificationsForCurrentPhase()
+                persistActiveTimerIfNeeded()
+            }
         }
+    }
+
+    // MARK: - Completion / Flow
+
+    func submitMood(_ mood: SessionMood?) {
+        showMoodPicker = false
+
+        if let mood {
+            var sessions = persistence.loadSessions()
+            if var last = sessions.popLast() {
+                last.mood = mood
+                sessions.append(last)
+                persistence.saveSessions(sessions)
+            }
+        }
+
+        startBreakPhase(now: Date(), autoStart: autoStartBreaksEnabled)
+    }
+
+    func skipMood() {
+        submitMood(nil)
+    }
+
+    func continueAfterBreak() {
+        showCompletionSheet = false
+        startFocusPhase(now: Date())
+    }
+
+    func finishForNow() {
+        showCompletionSheet = false
+        resetToIdle()
     }
 
     // MARK: - Private Logic
 
-    private func startFocusPhase() {
+    private func startFocusPhase(now: Date) {
         phase = .focus
+        showCompletionSheet = false
+        showMoodPicker = false
 
-        let focusTime: Int
-        if useCustomTime {
-            focusTime = customMinutes * 60
-        } else {
-            focusTime = selectedPreset.focusSeconds
-        }
+        let focusTime = (useCustomTime ? customMinutes * 60 : selectedPreset.focusSeconds)
 
         totalTime = focusTime
         timeRemaining = focusTime
         elapsedInSession = 0
+        lastPulseSecond = nil
 
         currentSession = FocusSession(
             presetName: useCustomTime ? "Custom (\(customMinutes)m)" : selectedPreset.name,
             focusDuration: focusTime,
             breakDuration: selectedPreset.breakSeconds,
             sessionNumber: currentSessionNumber,
-            startedAt: Date(),
+            startedAt: now,
             linkedTaskId: linkedTaskId
         )
 
-        notifications.scheduleTimerComplete(in: TimeInterval(focusTime), phase: .focus)
+        _ = engine.send(.start(phase: .focus, totalSeconds: focusTime, now: now))
+        syncFromEngine()
+        startTicker()
+        scheduleNotificationsForCurrentPhase()
+        persistActiveTimerIfNeeded()
     }
 
-    private func startBreakPhase() {
+    private func startBreakPhase(now: Date, autoStart: Bool) {
         let isLong = currentSessionNumber >= selectedPreset.sessionsBeforeLongBreak
-        phase = isLong ? .longBreak : .shortBreak
-
+        let breakPhase: TimerPhase = isLong ? .longBreak : .shortBreak
         let breakTime = isLong ? selectedPreset.longBreakSeconds : selectedPreset.breakSeconds
+
+        phase = breakPhase
         totalTime = breakTime
         timeRemaining = breakTime
         elapsedInSession = 0
+        lastPulseSecond = nil
 
+        _ = engine.send(.start(phase: breakPhase, totalSeconds: breakTime, now: now))
+        syncFromEngine()
         sounds.playBreakStart()
-        notifications.scheduleTimerComplete(in: TimeInterval(breakTime), phase: phase)
+
+        if autoStart {
+            startTicker()
+            scheduleNotificationsForCurrentPhase()
+            persistActiveTimerIfNeeded()
+        } else {
+            _ = engine.send(.pause(now: now))
+            stopTicker()
+            syncFromEngine()
+            notifications.cancelTimerNotifications()
+            notifications.cancelHyperfocusAlert()
+            persistActiveTimerIfNeeded()
+        }
     }
 
-    private func resumeTimer() {
-        isRunning = true
-        timer?.cancel()
-
-        timer = Timer.publish(every: 1, on: .main, in: .common)
+    private func startTicker() {
+        ticker?.cancel()
+        ticker = Timer.publish(every: 0.5, on: .main, in: .common)
             .autoconnect()
             .sink { [weak self] _ in
                 self?.tick()
             }
     }
 
+    private func stopTicker() {
+        ticker?.cancel()
+        ticker = nil
+    }
+
     private func tick() {
-        guard timeRemaining > 0 else {
+        let transition = engine.send(.tick(now: Date()))
+        syncFromEngine()
+
+        if case .completed = transition {
+            stopTicker()
+            notifications.cancelTimerNotifications()
+            notifications.cancelHyperfocusAlert()
             phaseComplete()
             return
         }
 
-        timeRemaining -= 1
-        elapsedInSession += 1
+        maybePulseForFinalCountdown()
+        persistActiveTimerIfNeeded()
+    }
 
-        // Pulse effect in last 5 seconds
-        if timeRemaining <= 5 && timeRemaining > 0 {
-            withAnimation(.easeInOut(duration: 0.3)) {
-                isPulsing = true
-            }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
-                self?.isPulsing = false
-            }
-            haptics.tick()
+    private func maybePulseForFinalCountdown() {
+        guard isRunning, timeRemaining > 0, timeRemaining <= 5 else {
+            lastPulseSecond = nil
+            return
         }
+        guard lastPulseSecond != timeRemaining else { return }
+        lastPulseSecond = timeRemaining
+
+        withAnimation(.easeInOut(duration: 0.25)) {
+            isPulsing = true
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
+            self?.isPulsing = false
+        }
+        haptics.tick()
     }
 
     private func phaseComplete() {
-        timer?.cancel()
-        timer = nil
-        isRunning = false
+        stopTicker()
+        notifications.cancelTimerNotifications()
+        notifications.cancelHyperfocusAlert()
+        clearPersistedActiveTimer()
+
         haptics.timerComplete()
         sounds.playTimerComplete()
 
@@ -251,44 +365,25 @@ final class TimerViewModel: ObservableObject {
         case .idle:
             break
         }
+
+        syncFromEngine()
     }
 
     private func completeFocusSession() {
         guard var session = currentSession else { return }
 
-        session.actualDuration = totalTime
+        let actualDuration = min(totalTime, max(elapsedInSession, totalTime - timeRemaining))
+        session.actualDuration = actualDuration
         session.isCompleted = true
         session.completedAt = Date()
         persistence.appendSession(session)
 
         persistence.totalSessions += 1
-        persistence.totalFocusMinutes += totalTime / 60
+        persistence.totalFocusMinutes += max(0, actualDuration / 60)
         persistence.updateStreak()
 
         dailySessionsCompleted += 1
         showMoodPicker = true
-    }
-
-    func submitMood(_ mood: SessionMood?) {
-        showMoodPicker = false
-
-        // Update last session with mood if provided
-        if let mood {
-            var sessions = persistence.loadSessions()
-            if var last = sessions.popLast() {
-                last.mood = mood
-                sessions.append(last)
-                persistence.saveSessions(sessions)
-            }
-        }
-
-        // Transition to break
-        startBreakPhase()
-        resumeTimer()
-    }
-
-    func skipMood() {
-        submitMood(nil)
     }
 
     private func completeBreak() {
@@ -301,24 +396,102 @@ final class TimerViewModel: ObservableObject {
         showCompletionSheet = true
     }
 
-    func continueAfterBreak() {
-        showCompletionSheet = false
-        startFocusPhase()
-        resumeTimer()
-    }
-
-    func finishForNow() {
-        showCompletionSheet = false
-        resetToIdle()
-    }
-
     private func resetToIdle() {
+        _ = engine.send(.reset(now: Date()))
         phase = .idle
         timeRemaining = 0
         totalTime = 0
         elapsedInSession = 0
         currentSession = nil
         isRunning = false
+        isPulsing = false
+        lastPulseSecond = nil
+        timerStatus = .idle
+        clearPersistedActiveTimer()
+    }
+
+    private func syncFromEngine() {
+        timerStatus = engine.status
+        isRunning = engine.isRunning
+        totalTime = engine.totalSeconds
+        timeRemaining = engine.remainingSeconds
+        elapsedInSession = engine.elapsedSeconds
+        if engine.phase != .idle {
+            phase = engine.phase
+        }
+    }
+
+    private func scheduleNotificationsForCurrentPhase() {
+        guard isRunning, phase != .idle, timeRemaining > 0 else { return }
+
+        notifications.cancelTimerNotifications()
+        notifications.cancelHyperfocusAlert()
+        notifications.scheduleTimerComplete(in: TimeInterval(timeRemaining), phase: phase)
+
+        if phase == .focus, hyperfocusAlertEnabled {
+            let thresholdSeconds = hyperfocusAlertMinutes * 60
+            if thresholdSeconds > 0 && thresholdSeconds < timeRemaining {
+                notifications.scheduleHyperfocusAlert(afterMinutes: hyperfocusAlertMinutes)
+            }
+        }
+    }
+
+    private func persistActiveTimerIfNeeded() {
+        guard phase != .idle, [.running, .paused].contains(engine.status) else {
+            clearPersistedActiveTimer()
+            return
+        }
+
+        let snapshot = ActiveTimerStateSnapshot(
+            engine: engine.snapshot,
+            selectedPreset: selectedPreset,
+            linkedTaskId: linkedTaskId,
+            currentSessionNumber: currentSessionNumber,
+            useCustomTime: useCustomTime,
+            customMinutes: customMinutes,
+            currentSession: currentSession
+        )
+        persistence.saveActiveTimerSnapshot(snapshot)
+    }
+
+    private func clearPersistedActiveTimer() {
+        persistence.clearActiveTimerSnapshot()
+    }
+
+    private func restoreActiveTimerIfNeeded() {
+        guard let saved = persistence.loadActiveTimerSnapshot() else { return }
+
+        selectedPreset = saved.selectedPreset
+        linkedTaskId = saved.linkedTaskId
+        currentSessionNumber = max(saved.currentSessionNumber, 1)
+        useCustomTime = saved.useCustomTime
+        customMinutes = saved.customMinutes
+        currentSession = saved.currentSession
+        showCompletionSheet = false
+        showMoodPicker = false
+
+        engine = TimerEngine(snapshot: saved.engine)
+        syncFromEngine()
+
+        switch engine.status {
+        case .running:
+            let transition = engine.send(.appForegrounded(now: Date()))
+            syncFromEngine()
+            if case .completed = transition {
+                phaseComplete()
+            } else {
+                startTicker()
+                scheduleNotificationsForCurrentPhase()
+                persistActiveTimerIfNeeded()
+            }
+        case .paused:
+            persistActiveTimerIfNeeded()
+        case .idle, .completed, .stopped:
+            clearPersistedActiveTimer()
+            if engine.status != .idle {
+                resetToIdle()
+            }
+        }
     }
 
     private func loadDailyProgress() {

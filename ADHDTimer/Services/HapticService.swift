@@ -3,7 +3,11 @@ import SwiftUI
 final class HapticService {
     static let shared = HapticService()
 
-    private init() {}
+    private init() {
+        if UserDefaults.standard.object(forKey: "haptics_enabled") == nil {
+            UserDefaults.standard.set(true, forKey: "haptics_enabled")
+        }
+    }
 
     var isEnabled: Bool {
         get { UserDefaults.standard.bool(forKey: "haptics_enabled") }

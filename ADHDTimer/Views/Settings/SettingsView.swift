@@ -1,13 +1,16 @@
 import SwiftUI
 
 struct SettingsView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ObservedObject var themeManager: ThemeManager
 
     @AppStorage("daily_goal") private var dailyGoal: Int = 4
     @AppStorage("sounds_enabled") private var soundsEnabled: Bool = true
     @AppStorage("haptics_enabled") private var hapticsEnabled: Bool = true
+    @AppStorage("respect_silent_mode") private var respectSilentMode: Bool = true
     @AppStorage("auto_start_breaks") private var autoStartBreaks: Bool = true
     @AppStorage("show_encouragement") private var showEncouragement: Bool = true
+    @AppStorage("timer_complete_notifications_enabled") private var timerCompleteNotificationsEnabled: Bool = false
     @AppStorage("hyperfocus_alert_enabled") private var hyperfocusAlertEnabled: Bool = false
     @AppStorage("hyperfocus_alert_minutes") private var hyperfocusAlertMinutes: Int = 90
     @AppStorage("daily_reminder_enabled") private var dailyReminderEnabled: Bool = false
@@ -35,7 +38,9 @@ struct SettingsView: View {
         .alert("Reset All Data?", isPresented: $showResetConfirmation) {
             Button("Cancel", role: .cancel) {}
             Button("Reset", role: .destructive) {
+                NotificationService.shared.cancelAll()
                 PersistenceService.shared.resetAllData()
+                themeManager.selectedThemeId = "ocean"
             }
         } message: {
             Text("This will permanently delete all your sessions, tasks, achievements, and settings. This cannot be undone.")
@@ -71,7 +76,7 @@ struct SettingsView: View {
                     ForEach(ThemeManager.themeOrder, id: \.self) { themeId in
                         let t = ThemeManager.themes[themeId]!
                         Button {
-                            withAnimation(.spring(response: 0.3)) {
+                            withAnimation(reduceMotion ? nil : .spring(response: 0.3)) {
                                 themeManager.selectedThemeId = themeId
                             }
                         } label: {
@@ -172,6 +177,29 @@ struct SettingsView: View {
             settingsCard {
                 VStack(spacing: 0) {
                     // Hyperfocus alert
+                    Toggle(isOn: $timerCompleteNotificationsEnabled) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Label("Timer Complete Alerts", systemImage: "timer")
+                                .foregroundColor(theme.textPrimary)
+                            Text("Notify when focus or break timers end (optional)")
+                                .font(.caption)
+                                .foregroundColor(theme.textSecondary)
+                        }
+                    }
+                    .tint(theme.accent)
+                    .padding(.vertical, 8)
+                    .onChange(of: timerCompleteNotificationsEnabled) { _, enabled in
+                        NotificationService.shared.timerCompletionNotificationsEnabled = enabled
+                        if enabled {
+                            NotificationService.shared.requestPermissionIfNeeded()
+                        } else {
+                            NotificationService.shared.cancelTimerNotifications()
+                        }
+                    }
+
+                    Divider().background(theme.textSecondary.opacity(0.2))
+
+                    // Hyperfocus alert
                     Toggle(isOn: $hyperfocusAlertEnabled) {
                         VStack(alignment: .leading, spacing: 2) {
                             Label("Hyperfocus Alert", systemImage: "brain.head.profile")
@@ -183,6 +211,13 @@ struct SettingsView: View {
                     }
                     .tint(theme.accent)
                     .padding(.vertical, 8)
+                    .onChange(of: hyperfocusAlertEnabled) { _, enabled in
+                        if enabled {
+                            NotificationService.shared.requestPermissionIfNeeded()
+                        } else {
+                            NotificationService.shared.cancelHyperfocusAlert()
+                        }
+                    }
 
                     if hyperfocusAlertEnabled {
                         HStack {
@@ -217,12 +252,29 @@ struct SettingsView: View {
                     .padding(.vertical, 8)
                     .onChange(of: dailyReminderEnabled) { _, enabled in
                         if enabled {
+                            NotificationService.shared.requestPermissionIfNeeded()
                             NotificationService.shared.scheduleDailyReminder(
                                 hour: dailyReminderHour,
                                 minute: dailyReminderMinute
                             )
                         } else {
-                            NotificationService.shared.cancelAll()
+                            NotificationService.shared.cancelDailyReminder()
+                        }
+                    }
+                    .onChange(of: dailyReminderHour) { _, _ in
+                        if dailyReminderEnabled {
+                            NotificationService.shared.scheduleDailyReminder(
+                                hour: dailyReminderHour,
+                                minute: dailyReminderMinute
+                            )
+                        }
+                    }
+                    .onChange(of: dailyReminderMinute) { _, _ in
+                        if dailyReminderEnabled {
+                            NotificationService.shared.scheduleDailyReminder(
+                                hour: dailyReminderHour,
+                                minute: dailyReminderMinute
+                            )
                         }
                     }
                 }
@@ -246,6 +298,18 @@ struct SettingsView: View {
                     .padding(.vertical, 8)
                     .onChange(of: soundsEnabled) { _, val in
                         SoundService.shared.isEnabled = val
+                    }
+
+                    Divider().background(theme.textSecondary.opacity(0.2))
+
+                    Toggle(isOn: $respectSilentMode) {
+                        Label("Respect Silent Mode", systemImage: "bell.slash.fill")
+                            .foregroundColor(theme.textPrimary)
+                    }
+                    .tint(theme.accent)
+                    .padding(.vertical, 8)
+                    .onChange(of: respectSilentMode) { _, val in
+                        SoundService.shared.respectsSilentMode = val
                     }
 
                     Divider().background(theme.textSecondary.opacity(0.2))

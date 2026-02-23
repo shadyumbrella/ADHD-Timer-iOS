@@ -1,8 +1,11 @@
 import SwiftUI
 
 struct TaskListView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     @ObservedObject var taskVM: TaskViewModel
     @ObservedObject var themeManager: ThemeManager
+    @State private var pendingDeleteTask: FocusTask?
 
     private var theme: AppTheme { themeManager.current }
 
@@ -24,6 +27,30 @@ struct TaskListView: View {
         .background(theme.background.ignoresSafeArea())
         .sheet(isPresented: $taskVM.showAddTask) {
             AddTaskView(taskVM: taskVM, theme: theme)
+        }
+        .alert(
+            "Delete Task?",
+            isPresented: Binding(
+                get: { pendingDeleteTask != nil },
+                set: { if !$0 { pendingDeleteTask = nil } }
+            ),
+            presenting: pendingDeleteTask
+        ) { task in
+            Button("Cancel", role: .cancel) {
+                pendingDeleteTask = nil
+            }
+            Button("Delete", role: .destructive) {
+                if reduceMotion {
+                    taskVM.deleteTask(task)
+                } else {
+                    withAnimation {
+                        taskVM.deleteTask(task)
+                    }
+                }
+                pendingDeleteTask = nil
+            }
+        } message: { task in
+            Text("Delete \"\(task.title)\" and its subtasks? This cannot be undone.")
         }
     }
 
@@ -63,7 +90,7 @@ struct TaskListView: View {
             HStack(spacing: 8) {
                 ForEach(TaskFilter.allCases, id: \.self) { filter in
                     Button {
-                        withAnimation(.spring(response: 0.3)) {
+                        withAnimation(reduceMotion ? nil : .spring(response: 0.3)) {
                             taskVM.selectedFilter = filter
                         }
                     } label: {
@@ -113,7 +140,7 @@ struct TaskListView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     Button {
-                        withAnimation { taskVM.selectedCategory = nil }
+                        withAnimation(reduceMotion ? nil : .default) { taskVM.selectedCategory = nil }
                     } label: {
                         Text("All")
                             .font(.caption)
@@ -133,7 +160,7 @@ struct TaskListView: View {
 
                     ForEach(TaskCategory.allCases, id: \.self) { cat in
                         Button {
-                            withAnimation {
+                            withAnimation(reduceMotion ? nil : .default) {
                                 taskVM.selectedCategory = taskVM.selectedCategory == cat ? nil : cat
                             }
                         } label: {
@@ -235,14 +262,12 @@ struct TaskListView: View {
                             Divider()
 
                             Button(role: .destructive) {
-                                withAnimation {
-                                    taskVM.deleteTask(task)
-                                }
+                                pendingDeleteTask = task
                             } label: {
                                 Label("Delete", systemImage: "trash")
                             }
                         }
-                        .transition(.asymmetric(
+                        .transition(reduceMotion ? .identity : .asymmetric(
                             insertion: .move(edge: .top).combined(with: .opacity),
                             removal: .move(edge: .trailing).combined(with: .opacity)
                         ))

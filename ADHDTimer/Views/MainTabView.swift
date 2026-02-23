@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct MainTabView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     @StateObject private var timerVM = TimerViewModel()
     @StateObject private var taskVM = TaskViewModel()
     @StateObject private var statsVM = StatsViewModel()
@@ -44,11 +46,21 @@ struct MainTabView: View {
                     theme: theme,
                     onDismiss: { statsVM.dismissAchievement() }
                 )
-                .transition(.opacity)
+                .transition(reduceMotion ? .identity : .opacity)
                 .zIndex(100)
             }
         }
         .ignoresSafeArea(.keyboard)
+        .onChange(of: scenePhase) { _, newPhase in
+            switch newPhase {
+            case .background, .inactive:
+                timerVM.appDidEnterBackground()
+            case .active:
+                timerVM.appWillEnterForeground()
+            @unknown default:
+                break
+            }
+        }
     }
 
     // MARK: - Custom Tab Bar
@@ -57,7 +69,7 @@ struct MainTabView: View {
         HStack {
             ForEach(AppTab.allCases, id: \.self) { tab in
                 Button {
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                    withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.7)) {
                         selectedTab = tab
 
                         if tab == .stats {

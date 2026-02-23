@@ -6,7 +6,7 @@ Target: iPhone app, iOS 17+, App Store-ready
 
 ## Status
 
-- Current phase: Phase 1 (starting)
+- Current phase: Phase 1 (code complete, awaiting Xcode project + full build/test validation)
 - Overall readiness: Not ready for App Store
 - Biggest blockers from audit: missing Xcode project/targets, no tests, no CI, timer reliability gaps, no legal/privacy docs, no App Store release artifacts
 
@@ -80,25 +80,31 @@ Legend: `[ ]` not started, `[-]` in progress, `[x]` done
 
 ### Phase 1A — Timer Correctness & Background Behavior
 
-- [ ] Deterministic timer engine/state machine implemented (idle/running/paused/completed/stopped + events)
-- [ ] `TimerViewModel` refactored to use engine
-- [ ] Persist active timer snapshot with expected end time
-- [ ] Foreground/background restore logic corrected
-- [ ] Notification scheduling is opt-in for timer completion
-- [ ] Sound/haptics toggles respected consistently
+- [x] Deterministic timer engine/state machine implemented (idle/running/paused/completed/stopped + events)
+- [x] `TimerViewModel` refactored to use engine
+- [x] Persist active timer snapshot with expected end time
+- [x] Foreground/background restore logic corrected
+- [x] Notification scheduling is opt-in for timer completion
+- [x] Sound/haptics toggles respected consistently
 
 ### Phase 1B — Data Model & Persistence
 
-- [ ] Add schema versioning and migration entry point in `PersistenceService`
-- [ ] Safe reset content-only flow (no full-domain wipe)
-- [ ] Dedup/normalize tasks/sessions/achievements on save/load
-- [ ] Protect against duplicate session writes around completion/interruptions
+- [x] Add schema versioning and migration entry point in `PersistenceService`
+- [x] Safe reset content-only flow (no full-domain wipe)
+- [x] Dedup/normalize tasks/sessions/achievements on save/load
+- [x] Protect against duplicate session writes around completion/interruptions
 
 ### Phase 1C — UX Polish
 
-- [ ] Add/upgrade empty states for Tasks/Stats
-- [ ] Add confirmation dialogs for destructive actions
-- [ ] Reduce Motion friendly animations in core flows
+- [x] Add/upgrade empty states for Tasks/Stats
+- [x] Add confirmation dialogs for destructive actions
+- [x] Reduce Motion friendly animations in core flows
+
+### Phase 1 Verification Notes
+
+- Core timer/services/models and edited view files were Swift typechecked successfully using `xcrun swiftc` (with a temporary `AddTaskView` stub for view-module compilation only).
+- Full app build/run verification remains blocked until an `.xcodeproj` and test targets are created in-repo.
+- Existing source issue still present outside Phase 1 scope: `AddTaskView.swift` triggers a Swift compiler complexity error during full-source command-line typecheck.
 
 ## Phase 2 — App Store Requirements
 

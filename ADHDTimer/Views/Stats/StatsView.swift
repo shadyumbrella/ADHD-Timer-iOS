@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct StatsView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     @ObservedObject var statsVM: StatsViewModel
     @ObservedObject var themeManager: ThemeManager
 
@@ -17,8 +19,12 @@ struct StatsView: View {
                 switch selectedTab {
                 case .overview:
                     overviewSection
-                    weeklyChartSection
-                    moodSection
+                    if statsVM.completedSessions.isEmpty {
+                        statsEmptyState
+                    } else {
+                        weeklyChartSection
+                        moodSection
+                    }
                 case .achievements:
                     achievementsSection
                 }
@@ -53,7 +59,7 @@ struct StatsView: View {
         HStack(spacing: 0) {
             ForEach(StatsTab.allCases, id: \.self) { tab in
                 Button {
-                    withAnimation(.spring(response: 0.3)) {
+                    withAnimation(reduceMotion ? nil : .spring(response: 0.3)) {
                         selectedTab = tab
                     }
                 } label: {
@@ -165,6 +171,32 @@ struct StatsView: View {
             }
             .padding(.horizontal)
         }
+    }
+
+    // MARK: - Weekly Chart
+
+    private var statsEmptyState: some View {
+        VStack(spacing: 14) {
+            Image(systemName: "chart.line.uptrend.xyaxis")
+                .font(.system(size: 40))
+                .foregroundColor(theme.textSecondary.opacity(0.5))
+
+            Text("No focus data yet")
+                .font(.headline)
+                .foregroundColor(theme.textPrimary)
+
+            Text("Complete your first focus session to unlock charts, mood trends, and achievements.")
+                .font(.subheadline)
+                .foregroundColor(theme.textSecondary)
+                .multilineTextAlignment(.center)
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity)
+        .background(
+            RoundedRectangle(cornerRadius: 16)
+                .fill(theme.cardBackground)
+        )
+        .padding(.horizontal)
     }
 
     // MARK: - Weekly Chart

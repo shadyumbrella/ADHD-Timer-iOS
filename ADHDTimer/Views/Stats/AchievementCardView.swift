@@ -97,12 +97,14 @@ struct AchievementCardView: View {
 // MARK: - Achievement Unlock Popup
 
 struct AchievementUnlockView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     let achievement: Achievement
     let theme: AppTheme
     let onDismiss: () -> Void
 
-    @State private var scale: CGFloat = 0.5
-    @State private var opacity: Double = 0
+    @State private var scale: CGFloat = 1.0
+    @State private var opacity: Double = 1.0
 
     var body: some View {
         ZStack {
@@ -168,9 +170,16 @@ struct AchievementUnlockView: View {
             .padding(40)
         }
         .onAppear {
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.6)) {
+            if reduceMotion {
                 scale = 1.0
                 opacity = 1.0
+            } else {
+                scale = 0.5
+                opacity = 0
+                withAnimation(.spring(response: 0.5, dampingFraction: 0.6)) {
+                    scale = 1.0
+                    opacity = 1.0
+                }
             }
         }
     }

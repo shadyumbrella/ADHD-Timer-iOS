@@ -1,12 +1,15 @@
 import SwiftUI
 
 struct TimerView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     @ObservedObject var timerVM: TimerViewModel
     @ObservedObject var taskVM: TaskViewModel
     @ObservedObject var statsVM: StatsViewModel
     @ObservedObject var themeManager: ThemeManager
 
     @State private var showTaskPicker = false
+    @State private var showStopConfirmation = false
 
     private var theme: AppTheme { themeManager.current }
 
@@ -40,6 +43,14 @@ struct TimerView: View {
             TaskPickerSheet(taskVM: taskVM, timerVM: timerVM, theme: theme)
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
+        }
+        .confirmationDialog("Stop this timer?", isPresented: $showStopConfirmation) {
+            Button("Keep Going", role: .cancel) {}
+            Button("Stop Timer", role: .destructive) {
+                timerVM.stop()
+            }
+        } message: {
+            Text("Current progress for this session will be saved as interrupted.")
         }
     }
 
@@ -103,7 +114,7 @@ struct TimerView: View {
                         .font(.system(size: 64, weight: .thin, design: .rounded))
                         .foregroundColor(theme.textPrimary)
                         .monospacedDigit()
-                        .scaleEffect(timerVM.isPulsing ? 1.05 : 1.0)
+                        .scaleEffect(reduceMotion ? 1.0 : (timerVM.isPulsing ? 1.05 : 1.0))
 
                     if timerVM.isBreak {
                         Text("Enjoy your break")
@@ -123,7 +134,7 @@ struct TimerView: View {
             if timerVM.phase != .idle {
                 // Stop button
                 Button {
-                    timerVM.stop()
+                    showStopConfirmation = true
                 } label: {
                     Image(systemName: "stop.fill")
                         .font(.title3)

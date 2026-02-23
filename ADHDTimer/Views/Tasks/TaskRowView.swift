@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct TaskRowView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     let task: FocusTask
     @ObservedObject var taskVM: TaskViewModel
     let theme: AppTheme
@@ -11,7 +13,7 @@ struct TaskRowView: View {
             // Main task row
             HStack(spacing: 12) {
                 Button {
-                    withAnimation(.spring(response: 0.3)) {
+                    withAnimation(reduceMotion ? nil : .spring(response: 0.3)) {
                         taskVM.toggleTask(task)
                     }
                 } label: {
@@ -64,7 +66,7 @@ struct TaskRowView: View {
                         )
 
                         Button {
-                            withAnimation(.spring(response: 0.3)) {
+                            withAnimation(reduceMotion ? nil : .spring(response: 0.3)) {
                                 isExpanded.toggle()
                             }
                         } label: {
@@ -87,7 +89,7 @@ struct TaskRowView: View {
                     ForEach(task.subtasks) { subtask in
                         HStack(spacing: 10) {
                             Button {
-                                withAnimation(.spring(response: 0.3)) {
+                                withAnimation(reduceMotion ? nil : .spring(response: 0.3)) {
                                     taskVM.toggleSubtask(taskId: task.id, subtaskId: subtask.id)
                                 }
                             } label: {

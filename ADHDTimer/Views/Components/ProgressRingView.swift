@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct ProgressRingView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     let progress: Double
     let gradientColors: [Color]
     let lineWidth: CGFloat
@@ -44,12 +46,12 @@ struct ProgressRingView: View {
             }
         }
         .onAppear {
-            withAnimation(.easeOut(duration: 0.6)) {
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.6)) {
                 animatedProgress = progress
             }
         }
         .onChange(of: progress) { _, newValue in
-            withAnimation(.linear(duration: 0.3)) {
+            withAnimation(reduceMotion ? nil : .linear(duration: 0.3)) {
                 animatedProgress = newValue
             }
         }
