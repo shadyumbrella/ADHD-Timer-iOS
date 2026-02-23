@@ -1,0 +1,697 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0FB7C08F9C23B4A97750B69A /* ProgressRingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7BD9BD20FCA7566E87902A6 /* ProgressRingView.swift */; };
+		39E40B12A33C5CD7F1263570 /* HapticService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5D258288056C5F455D15A00 /* HapticService.swift */; };
+		43935AB25FC3A26907BF8EC2 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74128DE9191E276B2E4FF154 /* AppTheme.swift */; };
+		5143E739575ED5C4E791D0B9 /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F63AAC50067BFA69209F2B7 /* NotificationService.swift */; };
+		55A3FC945D333A376C68B9DD /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5DFB609A0AE67A3FDD43DCB /* MainTabView.swift */; };
+		5EED0AF2CF9FD8AA1781E6A6 /* TaskViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B5EF3D2518A6E2925968917 /* TaskViewModel.swift */; };
+		645D87A4EF98713A91CE5EF9 /* FocusSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98F456CCCE8267BDE76145BA /* FocusSession.swift */; };
+		70DCC4A92BB8223DA393F41D /* FocusTask.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD5AF8FBD9FBA01A4A564DEC /* FocusTask.swift */; };
+		7A5EBF704EFE0F839D8192A4 /* PresetPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7717FD3C468EBE29D1D2B545 /* PresetPickerView.swift */; };
+		7D5A0314D18CF85CD2665FFA /* PersistenceService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A08E32C9178CD74C6B634735 /* PersistenceService.swift */; };
+		82E1FB2AC32A9E403C658B73 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78C7FCCAC1ADECB0C2260C38 /* SettingsView.swift */; };
+		892AB40559CBCDEC21FE2D3C /* TimerEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F86982FBDB17227BA68BEFE /* TimerEngine.swift */; };
+		8B6BDC98C8A3752696621041 /* AddTaskView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10A0A708291A21911FDF2A06 /* AddTaskView.swift */; };
+		97CC98FA0BFF4B56ED0BD001 /* SoundService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8257FA3641E00580716225E /* SoundService.swift */; };
+		992B11889CB28BB4A3DB9E5E /* TimerPreset.swift in Sources */ = {isa = PBXBuildFile; fileRef = 459A80BD2936D22D2E7E0500 /* TimerPreset.swift */; };
+		9E9E95DFB9F4E5BC7AF7DE0D /* ADHDTimerUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0C2674B994D462A977BF7B5 /* ADHDTimerUITests.swift */; };
+		A58B6EDB7E179D7993F91783 /* ADHDTimerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBAA80035BFE5C1EC818434B /* ADHDTimerApp.swift */; };
+		B56BBA6648CE12B47DD95C09 /* TaskRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1807AC679F4CDCE02C6C0D27 /* TaskRowView.swift */; };
+		C1432346C97FAAC04A6C9E32 /* TaskListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31BFE6161526B6FAEADCF52D /* TaskListView.swift */; };
+		C6B4C105AC96801A651EAB8D /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90DAD21A0C75EC96D723DC17 /* OnboardingView.swift */; };
+		CE67A21277C4F2DEDF765C98 /* TimerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AA24EEC215C3357201A3644 /* TimerViewModel.swift */; };
+		E68F6621427C4AD0740473E7 /* StatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1EBF9F5BEAF6CA95FE4B3B6 /* StatsView.swift */; };
+		EA24B665838A3E23F3A8ADDB /* AchievementCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87215D6A0F9B81FE872BFDE4 /* AchievementCardView.swift */; };
+		F4804C0AE054EBA4491C44F0 /* StatsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 001CE069D0475258F62B2875 /* StatsViewModel.swift */; };
+		F62D5071C6BDDE49B3F719EC /* TimerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F63F0F7EA7735811A68514F4 /* TimerView.swift */; };
+		F870AC961925E4320593B26E /* ADHDTimerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73FF36C6D7BBCECD9BA5FDBF /* ADHDTimerTests.swift */; };
+		FA999410605EB24EBC87A7AD /* Achievement.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6508ED4435D39E96D9ECAD9 /* Achievement.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		0B1878A20E3D6EC8C2E3CB1F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B69CFFA5431B9A0311B38243 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 00C0BE5CA3C0E741DEAB92BF;
+			remoteInfo = ADHDTimer;
+		};
+		71069B545C99864E3C598F05 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B69CFFA5431B9A0311B38243 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 00C0BE5CA3C0E741DEAB92BF;
+			remoteInfo = ADHDTimer;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		001CE069D0475258F62B2875 /* StatsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsViewModel.swift; sourceTree = "<group>"; };
+		00844F6B8F1D942AA8B12E90 /* ADHDTimer.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ADHDTimer.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		00C6622AEB5FE55886525240 /* ADHDTimerUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = ADHDTimerUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		0D13A6630C1AB0CED3DC8D19 /* ADHDTimerTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = ADHDTimerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		10A0A708291A21911FDF2A06 /* AddTaskView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddTaskView.swift; sourceTree = "<group>"; };
+		1807AC679F4CDCE02C6C0D27 /* TaskRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskRowView.swift; sourceTree = "<group>"; };
+		1B5EF3D2518A6E2925968917 /* TaskViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskViewModel.swift; sourceTree = "<group>"; };
+		1F63AAC50067BFA69209F2B7 /* NotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationService.swift; sourceTree = "<group>"; };
+		31BFE6161526B6FAEADCF52D /* TaskListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskListView.swift; sourceTree = "<group>"; };
+		459A80BD2936D22D2E7E0500 /* TimerPreset.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerPreset.swift; sourceTree = "<group>"; };
+		5AA24EEC215C3357201A3644 /* TimerViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerViewModel.swift; sourceTree = "<group>"; };
+		5F86982FBDB17227BA68BEFE /* TimerEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerEngine.swift; sourceTree = "<group>"; };
+		73FF36C6D7BBCECD9BA5FDBF /* ADHDTimerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ADHDTimerTests.swift; sourceTree = "<group>"; };
+		74128DE9191E276B2E4FF154 /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
+		7717FD3C468EBE29D1D2B545 /* PresetPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PresetPickerView.swift; sourceTree = "<group>"; };
+		78C7FCCAC1ADECB0C2260C38 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		87215D6A0F9B81FE872BFDE4 /* AchievementCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AchievementCardView.swift; sourceTree = "<group>"; };
+		90DAD21A0C75EC96D723DC17 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		98F456CCCE8267BDE76145BA /* FocusSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusSession.swift; sourceTree = "<group>"; };
+		A08E32C9178CD74C6B634735 /* PersistenceService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersistenceService.swift; sourceTree = "<group>"; };
+		A1EBF9F5BEAF6CA95FE4B3B6 /* StatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsView.swift; sourceTree = "<group>"; };
+		A5DFB609A0AE67A3FDD43DCB /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
+		B5D258288056C5F455D15A00 /* HapticService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HapticService.swift; sourceTree = "<group>"; };
+		BBAA80035BFE5C1EC818434B /* ADHDTimerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ADHDTimerApp.swift; sourceTree = "<group>"; };
+		D6508ED4435D39E96D9ECAD9 /* Achievement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Achievement.swift; sourceTree = "<group>"; };
+		D7BD9BD20FCA7566E87902A6 /* ProgressRingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressRingView.swift; sourceTree = "<group>"; };
+		D8257FA3641E00580716225E /* SoundService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundService.swift; sourceTree = "<group>"; };
+		F0C2674B994D462A977BF7B5 /* ADHDTimerUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ADHDTimerUITests.swift; sourceTree = "<group>"; };
+		F63F0F7EA7735811A68514F4 /* TimerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerView.swift; sourceTree = "<group>"; };
+		FD5AF8FBD9FBA01A4A564DEC /* FocusTask.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusTask.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		02A0F1718FC0370D39660B93 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				00844F6B8F1D942AA8B12E90 /* ADHDTimer.app */,
+				0D13A6630C1AB0CED3DC8D19 /* ADHDTimerTests.xctest */,
+				00C6622AEB5FE55886525240 /* ADHDTimerUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		0F82793B4BCA4D9147B7D398 /* ADHDTimerUITests */ = {
+			isa = PBXGroup;
+			children = (
+				F0C2674B994D462A977BF7B5 /* ADHDTimerUITests.swift */,
+			);
+			path = ADHDTimerUITests;
+			sourceTree = "<group>";
+		};
+		10A3F86CD09A04DCC6B1AFEC /* ViewModels */ = {
+			isa = PBXGroup;
+			children = (
+				001CE069D0475258F62B2875 /* StatsViewModel.swift */,
+				1B5EF3D2518A6E2925968917 /* TaskViewModel.swift */,
+				5AA24EEC215C3357201A3644 /* TimerViewModel.swift */,
+			);
+			path = ViewModels;
+			sourceTree = "<group>";
+		};
+		27DB66044869A2E6095A43EC /* ADHDTimer */ = {
+			isa = PBXGroup;
+			children = (
+				B9CF8A0540F44B0BE16548F6 /* App */,
+				530AD3104789B44B02D78167 /* Models */,
+				31CA06389BA8DC8DC2FC5A55 /* Services */,
+				E70276EE5D8FF489C4F2809B /* Theme */,
+				10A3F86CD09A04DCC6B1AFEC /* ViewModels */,
+				C90558E78A1944D89EC051B7 /* Views */,
+			);
+			path = ADHDTimer;
+			sourceTree = "<group>";
+		};
+		31CA06389BA8DC8DC2FC5A55 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				B5D258288056C5F455D15A00 /* HapticService.swift */,
+				1F63AAC50067BFA69209F2B7 /* NotificationService.swift */,
+				A08E32C9178CD74C6B634735 /* PersistenceService.swift */,
+				D8257FA3641E00580716225E /* SoundService.swift */,
+				5F86982FBDB17227BA68BEFE /* TimerEngine.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		530AD3104789B44B02D78167 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				D6508ED4435D39E96D9ECAD9 /* Achievement.swift */,
+				98F456CCCE8267BDE76145BA /* FocusSession.swift */,
+				FD5AF8FBD9FBA01A4A564DEC /* FocusTask.swift */,
+				459A80BD2936D22D2E7E0500 /* TimerPreset.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		8E6137BEF617178FF9361E7E = {
+			isa = PBXGroup;
+			children = (
+				27DB66044869A2E6095A43EC /* ADHDTimer */,
+				CEDB408CC593FA8D57F4E699 /* ADHDTimerTests */,
+				0F82793B4BCA4D9147B7D398 /* ADHDTimerUITests */,
+				02A0F1718FC0370D39660B93 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		B9CF8A0540F44B0BE16548F6 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				BBAA80035BFE5C1EC818434B /* ADHDTimerApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		C24E4EAB0F3A448348571E15 /* Stats */ = {
+			isa = PBXGroup;
+			children = (
+				87215D6A0F9B81FE872BFDE4 /* AchievementCardView.swift */,
+				A1EBF9F5BEAF6CA95FE4B3B6 /* StatsView.swift */,
+			);
+			path = Stats;
+			sourceTree = "<group>";
+		};
+		C369A7C028309110D88ED5E1 /* Timer */ = {
+			isa = PBXGroup;
+			children = (
+				7717FD3C468EBE29D1D2B545 /* PresetPickerView.swift */,
+				F63F0F7EA7735811A68514F4 /* TimerView.swift */,
+			);
+			path = Timer;
+			sourceTree = "<group>";
+		};
+		C90558E78A1944D89EC051B7 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				A5DFB609A0AE67A3FDD43DCB /* MainTabView.swift */,
+				CB97AEFD88AEA5628657F6A2 /* Components */,
+				DB6FCF64E5FF39E1C51B9597 /* Settings */,
+				C24E4EAB0F3A448348571E15 /* Stats */,
+				D5A05D466160C7DC49A2DF62 /* Tasks */,
+				C369A7C028309110D88ED5E1 /* Timer */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		CB97AEFD88AEA5628657F6A2 /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				90DAD21A0C75EC96D723DC17 /* OnboardingView.swift */,
+				D7BD9BD20FCA7566E87902A6 /* ProgressRingView.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		CEDB408CC593FA8D57F4E699 /* ADHDTimerTests */ = {
+			isa = PBXGroup;
+			children = (
+				73FF36C6D7BBCECD9BA5FDBF /* ADHDTimerTests.swift */,
+			);
+			path = ADHDTimerTests;
+			sourceTree = "<group>";
+		};
+		D5A05D466160C7DC49A2DF62 /* Tasks */ = {
+			isa = PBXGroup;
+			children = (
+				10A0A708291A21911FDF2A06 /* AddTaskView.swift */,
+				31BFE6161526B6FAEADCF52D /* TaskListView.swift */,
+				1807AC679F4CDCE02C6C0D27 /* TaskRowView.swift */,
+			);
+			path = Tasks;
+			sourceTree = "<group>";
+		};
+		DB6FCF64E5FF39E1C51B9597 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				78C7FCCAC1ADECB0C2260C38 /* SettingsView.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		E70276EE5D8FF489C4F2809B /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				74128DE9191E276B2E4FF154 /* AppTheme.swift */,
+			);
+			path = Theme;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		00C0BE5CA3C0E741DEAB92BF /* ADHDTimer */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 36F27AD911DD7FC03DB0B18A /* Build configuration list for PBXNativeTarget "ADHDTimer" */;
+			buildPhases = (
+				835D09096F425128DE6F5F5A /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ADHDTimer;
+			packageProductDependencies = (
+			);
+			productName = ADHDTimer;
+			productReference = 00844F6B8F1D942AA8B12E90 /* ADHDTimer.app */;
+			productType = "com.apple.product-type.application";
+		};
+		AB01982CF628D6BCB18ED992 /* ADHDTimerTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 87DEF51A2F295FD87935669F /* Build configuration list for PBXNativeTarget "ADHDTimerTests" */;
+			buildPhases = (
+				7E192082CCCB121438EF775E /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				3C94819B697A4B0BE00AF80B /* PBXTargetDependency */,
+			);
+			name = ADHDTimerTests;
+			packageProductDependencies = (
+			);
+			productName = ADHDTimerTests;
+			productReference = 0D13A6630C1AB0CED3DC8D19 /* ADHDTimerTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		B28E3BFA84C8B5E65486BD28 /* ADHDTimerUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2BB60B19DE1B4553DEB38C5B /* Build configuration list for PBXNativeTarget "ADHDTimerUITests" */;
+			buildPhases = (
+				127C975A112C0916EB0A1F3D /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				2F5923288F35854DD1B50B3D /* PBXTargetDependency */,
+			);
+			name = ADHDTimerUITests;
+			packageProductDependencies = (
+			);
+			productName = ADHDTimerUITests;
+			productReference = 00C6622AEB5FE55886525240 /* ADHDTimerUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		B69CFFA5431B9A0311B38243 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					00C0BE5CA3C0E741DEAB92BF = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					AB01982CF628D6BCB18ED992 = {
+						DevelopmentTeam = "";
+					};
+					B28E3BFA84C8B5E65486BD28 = {
+						DevelopmentTeam = "";
+						TestTargetID = 00C0BE5CA3C0E741DEAB92BF;
+					};
+				};
+			};
+			buildConfigurationList = 2085C90E3398D63FD0E3BE30 /* Build configuration list for PBXProject "ADHDTimer" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 8E6137BEF617178FF9361E7E;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				00C0BE5CA3C0E741DEAB92BF /* ADHDTimer */,
+				AB01982CF628D6BCB18ED992 /* ADHDTimerTests */,
+				B28E3BFA84C8B5E65486BD28 /* ADHDTimerUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		127C975A112C0916EB0A1F3D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9E9E95DFB9F4E5BC7AF7DE0D /* ADHDTimerUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E192082CCCB121438EF775E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F870AC961925E4320593B26E /* ADHDTimerTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		835D09096F425128DE6F5F5A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A58B6EDB7E179D7993F91783 /* ADHDTimerApp.swift in Sources */,
+				FA999410605EB24EBC87A7AD /* Achievement.swift in Sources */,
+				EA24B665838A3E23F3A8ADDB /* AchievementCardView.swift in Sources */,
+				8B6BDC98C8A3752696621041 /* AddTaskView.swift in Sources */,
+				43935AB25FC3A26907BF8EC2 /* AppTheme.swift in Sources */,
+				645D87A4EF98713A91CE5EF9 /* FocusSession.swift in Sources */,
+				70DCC4A92BB8223DA393F41D /* FocusTask.swift in Sources */,
+				39E40B12A33C5CD7F1263570 /* HapticService.swift in Sources */,
+				55A3FC945D333A376C68B9DD /* MainTabView.swift in Sources */,
+				5143E739575ED5C4E791D0B9 /* NotificationService.swift in Sources */,
+				C6B4C105AC96801A651EAB8D /* OnboardingView.swift in Sources */,
+				7D5A0314D18CF85CD2665FFA /* PersistenceService.swift in Sources */,
+				7A5EBF704EFE0F839D8192A4 /* PresetPickerView.swift in Sources */,
+				0FB7C08F9C23B4A97750B69A /* ProgressRingView.swift in Sources */,
+				82E1FB2AC32A9E403C658B73 /* SettingsView.swift in Sources */,
+				97CC98FA0BFF4B56ED0BD001 /* SoundService.swift in Sources */,
+				E68F6621427C4AD0740473E7 /* StatsView.swift in Sources */,
+				F4804C0AE054EBA4491C44F0 /* StatsViewModel.swift in Sources */,
+				C1432346C97FAAC04A6C9E32 /* TaskListView.swift in Sources */,
+				B56BBA6648CE12B47DD95C09 /* TaskRowView.swift in Sources */,
+				5EED0AF2CF9FD8AA1781E6A6 /* TaskViewModel.swift in Sources */,
+				892AB40559CBCDEC21FE2D3C /* TimerEngine.swift in Sources */,
+				992B11889CB28BB4A3DB9E5E /* TimerPreset.swift in Sources */,
+				F62D5071C6BDDE49B3F719EC /* TimerView.swift in Sources */,
+				CE67A21277C4F2DEDF765C98 /* TimerViewModel.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		2F5923288F35854DD1B50B3D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 00C0BE5CA3C0E741DEAB92BF /* ADHDTimer */;
+			targetProxy = 71069B545C99864E3C598F05 /* PBXContainerItemProxy */;
+		};
+		3C94819B697A4B0BE00AF80B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 00C0BE5CA3C0E741DEAB92BF /* ADHDTimer */;
+			targetProxy = 0B1878A20E3D6EC8C2E3CB1F /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		3C1B9F223352555402227E34 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.shadyumbrella.adhdtimerUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = ADHDTimer;
+			};
+			name = Debug;
+		};
+		7ADD8F95ECD095530074AB94 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "ADHD Timer";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIRequiresFullScreen = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.shadyumbrella.adhdtimer;
+				PRODUCT_NAME = ADHDTimer;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		9F1BB912CE7F955F5DE565FC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "ADHD Timer";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIRequiresFullScreen = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.shadyumbrella.adhdtimer;
+				PRODUCT_NAME = ADHDTimer;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		CACBD08C4E4AC2725B3334B9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.shadyumbrella.adhdtimerTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ADHDTimer.app/ADHDTimer";
+			};
+			name = Release;
+		};
+		D378CE07B950E837AD57F53B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		E2337C3FC6FD28B25EE1B2AE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.shadyumbrella.adhdtimerTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ADHDTimer.app/ADHDTimer";
+			};
+			name = Debug;
+		};
+		ED54530D3CEED304AD6058D0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.shadyumbrella.adhdtimerUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = ADHDTimer;
+			};
+			name = Release;
+		};
+		EF0AB5CFA02094A479DA76EF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2085C90E3398D63FD0E3BE30 /* Build configuration list for PBXProject "ADHDTimer" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D378CE07B950E837AD57F53B /* Debug */,
+				EF0AB5CFA02094A479DA76EF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		2BB60B19DE1B4553DEB38C5B /* Build configuration list for PBXNativeTarget "ADHDTimerUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3C1B9F223352555402227E34 /* Debug */,
+				ED54530D3CEED304AD6058D0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		36F27AD911DD7FC03DB0B18A /* Build configuration list for PBXNativeTarget "ADHDTimer" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7ADD8F95ECD095530074AB94 /* Debug */,
+				9F1BB912CE7F955F5DE565FC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		87DEF51A2F295FD87935669F /* Build configuration list for PBXNativeTarget "ADHDTimerTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E2337C3FC6FD28B25EE1B2AE /* Debug */,
+				CACBD08C4E4AC2725B3334B9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = B69CFFA5431B9A0311B38243 /* Project object */;
+}

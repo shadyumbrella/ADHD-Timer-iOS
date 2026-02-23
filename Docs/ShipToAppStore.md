@@ -6,9 +6,9 @@ Target: iPhone app, iOS 17+, App Store-ready
 
 ## Status
 
-- Current phase: Phase 1 (code complete, awaiting Xcode project + full build/test validation)
+- Current phase: Phase 1 complete + project bootstrap complete (ready for Xcode preview/run)
 - Overall readiness: Not ready for App Store
-- Biggest blockers from audit: missing Xcode project/targets, no tests, no CI, timer reliability gaps, no legal/privacy docs, no App Store release artifacts
+- Biggest blockers from audit: no real tests yet, no CI, legal/privacy docs missing, App Store release assets/metadata missing
 
 ## Phase 0 — Audit + Plan
 
@@ -22,8 +22,9 @@ Target: iPhone app, iOS 17+, App Store-ready
 
 #### Project / Build System
 
-- `ADHDTimer.xcodeproj` is missing from this branch (repo currently contains Swift source files + `preview.html` only).
-- No targets, schemes, signing settings, bundle ID, versioning, launch screen, or app icons are present in repo-managed project files.
+- `ADHDTimer.xcodeproj` and scheme were added via `xcodegen` (`project.yml`) with app + unit test + UI test targets.
+- Placeholder bundle ID/versioning now exists in project settings (`com.shadyumbrella.adhdtimer`, `1.0.0` / build `1`) and builds in Simulator.
+- Launch screen is generated via Info.plist setting; app icon assets and release signing polish still pending.
 - No entitlements file, no release configuration audit, no warnings audit.
 
 #### Core Timer Reliability (High Risk)
@@ -103,7 +104,7 @@ Legend: `[ ]` not started, `[-]` in progress, `[x]` done
 ### Phase 1 Verification Notes
 
 - Core timer/services/models and edited view files were Swift typechecked successfully using `xcrun swiftc` (with a temporary `AddTaskView` stub for view-module compilation only).
-- Full app build/run verification remains blocked until an `.xcodeproj` and test targets are created in-repo.
+- Full app build is now unblocked. Generated Xcode project builds successfully for iPhone Simulator.
 - Existing source issue still present outside Phase 1 scope: `AddTaskView.swift` triggers a Swift compiler complexity error during full-source command-line typecheck.
 
 ## Phase 2 — App Store Requirements
