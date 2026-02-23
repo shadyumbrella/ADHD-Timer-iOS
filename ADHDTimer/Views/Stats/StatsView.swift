@@ -374,3 +374,16 @@ enum StatsTab: String, CaseIterable {
     case overview = "Overview"
     case achievements = "Achievements"
 }
+
+#Preview("Stats Screen") {
+    StatsViewPreviewHost()
+}
+
+private struct StatsViewPreviewHost: View {
+    @StateObject private var statsVM = StatsViewModel()
+    @StateObject private var themeManager = ThemeManager()
+
+    var body: some View {
+        StatsView(statsVM: statsVM, themeManager: themeManager)
+    }
+}

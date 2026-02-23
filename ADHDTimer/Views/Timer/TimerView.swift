@@ -473,3 +473,23 @@ struct TaskPickerSheet: View {
         }
     }
 }
+
+#Preview("Timer Screen") {
+    TimerViewPreviewHost()
+}
+
+private struct TimerViewPreviewHost: View {
+    @StateObject private var timerVM = TimerViewModel()
+    @StateObject private var taskVM = TaskViewModel()
+    @StateObject private var statsVM = StatsViewModel()
+    @StateObject private var themeManager = ThemeManager()
+
+    var body: some View {
+        TimerView(
+            timerVM: timerVM,
+            taskVM: taskVM,
+            statsVM: statsVM,
+            themeManager: themeManager
+        )
+    }
+}

@@ -279,3 +279,16 @@ struct TaskListView: View {
         }
     }
 }
+
+#Preview("Tasks Screen") {
+    TaskListViewPreviewHost()
+}
+
+private struct TaskListViewPreviewHost: View {
+    @StateObject private var taskVM = TaskViewModel()
+    @StateObject private var themeManager = ThemeManager()
+
+    var body: some View {
+        TaskListView(taskVM: taskVM, themeManager: themeManager)
+    }
+}

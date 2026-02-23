@@ -410,3 +410,15 @@ struct SettingsView: View {
             .padding(.horizontal)
     }
 }
+
+#Preview("Settings Screen") {
+    SettingsViewPreviewHost()
+}
+
+private struct SettingsViewPreviewHost: View {
+    @StateObject private var themeManager = ThemeManager()
+
+    var body: some View {
+        SettingsView(themeManager: themeManager)
+    }
+}
